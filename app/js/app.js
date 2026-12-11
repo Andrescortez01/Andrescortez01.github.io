@@ -297,7 +297,7 @@ async function boot() {
         }
       });
     } else if (ui.config.reason === "service_role") {
-      ui.authNote = "The key in config.js is the service_role key. Remove it and paste the anon public key instead. The service_role key must never live in this website.";
+      ui.authNote = "The key in config.js is a secret key. Remove it and paste the anon public key or the sb_publishable_ key instead. A secret key must never live in this website.";
     } else if (localStorage.getItem(ENTERED) === "1") {
       ui.mode = "trial";
       ui.store = createTrialStore();

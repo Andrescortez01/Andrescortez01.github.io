@@ -190,12 +190,15 @@ test("supabase store writes teacher_id and does not touch another teacher", asyn
   }
 });
 
-test("config stays blank and a service role key is rejected", () => {
+test("config accepts the publishable key and rejects a secret key", () => {
   const config = readFileSync(new URL("../app/config.js", import.meta.url), "utf8");
-  assert.match(config, /SUPABASE_URL = ""/);
-  assert.match(config, /SUPABASE_ANON_KEY = ""/);
-  assert.equal(config.includes("service_role:"), false);
+  assert.match(config, /SUPABASE_ANON_KEY = "sb_publishable_/);
+  const live = checkConfig();
+  assert.equal(live.ok, true);
+  assert.equal(live.url, "https://njsypwvrwnnhqzxwfixo.supabase.co");
+  assert.match(live.key, /^sb_publishable_/);
   assert.deepEqual(checkConfig("", ""), { ok: false, reason: "blank" });
+  assert.equal(checkConfig("https://example.supabase.co", "sb_secret_example").reason, "service_role");
   const header = Buffer.from(JSON.stringify({ alg: "none" })).toString("base64url");
   const body = Buffer.from(JSON.stringify({ role: "service_role" })).toString("base64url");
   const key = header + "." + body + ".sig";
