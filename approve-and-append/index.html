@@ -1,0 +1,2984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Approve &amp; Append — Demo</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Cpath d='M8 17l5 5 11-11' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#f5f7fb; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --line2:#cbd5e1;
+    --brand:#4f46e5; --brand-d:#4338ca; --brand-soft:#eef2ff;
+    --ok:#15803d; --ok-soft:#dcfce7; --ok-line:#86efac;
+    --warn:#b45309; --warn-soft:#fef3c7; --warn-line:#fcd34d;
+    --bad:#b91c1c; --bad-soft:#fee2e2; --bad-line:#fca5a5;
+    --low:#a16207; --low-soft:#fef9c3; --low-line:#fde047;
+    --sheet-green:#0f9d58;
+    --radius:14px; --shadow:0 1px 2px rgba(15,23,42,.04),0 8px 24px rgba(15,23,42,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  button:disabled{cursor:not-allowed;opacity:.5}
+  [hidden]{display:none!important}
+  .wrap{max-width:1440px;margin:0 auto;padding:20px 20px 60px}
+
+  /* Header */
+  header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#4f46e5,#7c3aed);display:grid;place-items:center;color:#fff;box-shadow:0 6px 16px rgba(79,70,229,.3)}
+  .brand h1{font-size:20px;margin:0;letter-spacing:-.01em}
+  .brand p{margin:0;color:var(--muted);font-size:13px}
+  .head-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .badge{display:inline-flex;align-items:center;gap:6px;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600}
+
+  /* Stepper */
+  .stepper{display:flex;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:10px 14px;box-shadow:var(--shadow);margin-bottom:18px;gap:4px;overflow-x:auto}
+  .step{display:flex;align-items:center;gap:10px;background:none;border:0;padding:8px 10px;border-radius:10px;color:var(--muted);font-weight:600;white-space:nowrap}
+  .step:hover:not(:disabled){background:#f8fafc}
+  .step .num{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#f1f5f9;border:1.5px solid var(--line2);font-size:13px;color:var(--muted);flex:none}
+  .step.active{color:var(--brand)}
+  .step.active .num{background:var(--brand);border-color:var(--brand);color:#fff}
+  .step.done .num{background:var(--ok-soft);border-color:var(--ok-line);color:var(--ok)}
+  .step.done{color:var(--ink)}
+  .step-line{flex:1;height:2px;background:var(--line);min-width:18px;border-radius:2px}
+  .step-line.done{background:var(--ok-line)}
+
+  /* Cards */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+  .card + .card{margin-top:16px}
+  .card h2{margin:0 0 4px;font-size:19px;letter-spacing:-.01em}
+  .card .sub{margin:0 0 18px;color:var(--muted)}
+  .section-title{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700;margin:0 0 10px}
+
+  /* Buttons */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;border:1px solid var(--line2);background:#fff;padding:9px 16px;font-weight:600;transition:background .15s,border-color .15s,transform .05s}
+  .btn:hover:not(:disabled){background:#f8fafc;border-color:#94a3b8}
+  .btn:active:not(:disabled){transform:translateY(1px)}
+  .btn:focus-visible,.step:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.tab:focus-visible{outline:3px solid rgba(79,70,229,.35);outline-offset:1px}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn.primary:hover:not(:disabled){background:var(--brand-d);border-color:var(--brand-d)}
+  .btn.success{background:var(--ok);border-color:var(--ok);color:#fff}
+  .btn.success:hover:not(:disabled){background:#166534;border-color:#166534}
+  .btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+  .btn.ghost:hover:not(:disabled){background:#f1f5f9;color:var(--ink)}
+  .btn.sm{padding:6px 11px;font-size:13px;border-radius:8px}
+  .btn.danger-ghost{color:var(--bad)}
+  .actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px;flex-wrap:wrap}
+  .actions .right{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-left:auto}
+
+  /* Tabs */
+  .tabs{display:flex;gap:6px;background:#f1f5f9;padding:5px;border-radius:12px;margin-bottom:18px;width:fit-content;max-width:100%;flex-wrap:wrap}
+  .tab{border:0;background:transparent;padding:8px 14px;border-radius:9px;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:8px;white-space:nowrap}
+  .tab.active{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(15,23,42,.1)}
+
+  textarea.paste{width:100%;min-height:230px;border:1px solid var(--line2);border-radius:12px;padding:14px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;resize:vertical;background:#fcfcfd;line-height:1.55}
+  .row-between{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .hint{color:var(--muted);font-size:13px}
+  .hint code{background:#f1f5f9;padding:1px 5px;border-radius:5px;font-size:12.5px}
+
+  .dropzone{border:2px dashed var(--line2);border-radius:14px;padding:36px 20px;text-align:center;background:#fcfcfd;transition:border-color .15s,background .15s}
+  .dropzone.over{border-color:var(--brand);background:var(--brand-soft)}
+  .dropzone .dz-icon{width:54px;height:54px;border-radius:50%;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;margin:0 auto 12px}
+  .dropzone h3{margin:0 0 4px;font-size:16px}
+  .dropzone p{margin:0 0 14px;color:var(--muted)}
+  .dz-buttons{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+  .capture-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px}
+  .capture-actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .thumb-box{border:1px solid var(--line);border-radius:12px;background:#f8fafc;min-height:240px;display:grid;place-items:center;overflow:hidden;padding:10px}
+  .thumb-box img{max-width:100%;max-height:380px;border-radius:8px;box-shadow:0 4px 14px rgba(15,23,42,.12);display:block}
+  .thumb-empty{color:var(--muted);text-align:center;padding:20px}
+  .sim-tag{display:inline-flex;align-items:center;gap:6px;background:#ede9fe;color:#5b21b6;border:1px solid #ddd6fe;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px}
+
+  /* Preview table */
+  .preview{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+  .preview-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .pill{display:inline-flex;align-items:center;gap:6px;background:var(--brand-soft);color:var(--brand-d);font-weight:600;font-size:13px;padding:3px 10px;border-radius:999px}
+  .table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+  table.data{border-collapse:separate;border-spacing:0;width:100%;font-size:14px}
+  table.data th,table.data td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  table.data th{white-space:nowrap}
+  table.data td{max-width:280px;overflow-wrap:break-word}
+  table.data th{background:#f8fafc;font-size:12.5px;color:var(--muted);font-weight:700;position:sticky;top:0}
+  table.data tr:last-child td{border-bottom:0}
+  .muted{color:var(--muted)}
+  .msg{padding:10px 14px;border-radius:10px;font-size:14px;margin-top:12px}
+  .msg.err{background:var(--bad-soft);color:#7f1d1d;border:1px solid var(--bad-line)}
+  .msg.info{background:#eff6ff;color:#1e3a8a;border:1px solid #bfdbfe}
+  .msg.warn{background:var(--warn-soft);color:#78350f;border:1px solid var(--warn-line)}
+
+  /* Mapping */
+  .map-toolbar{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:18px}
+  .field-group{display:flex;flex-direction:column;gap:5px}
+  .field-group label{font-size:12.5px;font-weight:700;color:var(--muted)}
+  .inline{display:flex;gap:6px;align-items:center}
+  select,input[type=text]{border:1px solid var(--line2);border-radius:9px;padding:8px 10px;background:#fff;min-width:0}
+  .map-list{display:grid;gap:8px}
+  .map-head,.map-row{display:grid;grid-template-columns:minmax(0,1.1fr) 34px minmax(0,1.2fr) 120px;gap:10px;align-items:center}
+  .map-head{font-size:12.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:0 12px 4px}
+  .map-row{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .map-field{font-weight:600;overflow:hidden;text-overflow:ellipsis}
+  .map-field small{display:block;font-weight:400;color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .arrow{color:#94a3b8;text-align:center;font-size:18px}
+  .map-row select{width:100%}
+  .map-row select.ignored{color:var(--muted);font-style:italic;background:#f8fafc}
+  .tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;display:inline-block;text-align:center}
+  .tag.auto{background:var(--ok-soft);color:var(--ok)}
+  .tag.manual{background:var(--brand-soft);color:var(--brand-d)}
+  .tag.ignored{background:#f1f5f9;color:var(--muted)}
+  .tag.new{background:#ede9fe;color:#5b21b6}
+  .dest-note{font-size:13px;color:var(--muted);margin-top:12px}
+
+  /* Review */
+  .lock-banner{display:flex;gap:12px;align-items:flex-start;background:linear-gradient(90deg,#eef2ff,#f5f3ff);border:1px solid #c7d2fe;border-radius:12px;padding:14px 16px;margin-bottom:16px}
+  .lock-banner .lock{font-size:22px;line-height:1}
+  .lock-banner strong{display:block}
+  .lock-banner span{color:#3730a3;font-size:14px}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:0 0 10px}
+  .legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:1.5px solid}
+  .legend .l-low{background:var(--low-soft);border-color:var(--low-line)}
+  .legend .l-empty{background:#f1f5f9;border-color:#94a3b8;border-style:dashed}
+  .legend .l-bad{background:var(--bad-soft);border-color:var(--bad-line)}
+  table.review td{padding:6px 6px;vertical-align:middle}
+  table.review th.dec,table.review td.dec{width:1%;white-space:nowrap}
+  .cell{position:relative;min-width:96px;max-width:230px}
+  .cell.wide{min-width:210px;max-width:320px}
+  .cell textarea{overflow-wrap:break-word}
+  .cell .flag{line-height:1.3;white-space:pre-line}
+  .cell textarea{display:block;width:100%;border:1.5px solid transparent;border-radius:8px;padding:7px 9px;background:#f8fafc;resize:none;overflow:hidden;line-height:1.35;min-height:34px;field-sizing:content}
+  .cell textarea:hover{border-color:var(--line2)}
+  .cell textarea:focus{background:#fff;border-color:var(--brand);outline:none}
+  .cell.low textarea{background:var(--low-soft);border-color:var(--low-line)}
+  .cell.empty textarea{background:#f8fafc;border-color:#94a3b8;border-style:dashed}
+  .cell.bad textarea{background:var(--bad-soft);border-color:var(--bad-line)}
+  table.review th.dec,table.review td.dec{position:sticky;left:0;z-index:1;background:#fff;box-shadow:1px 0 0 var(--line)}
+  table.review th.dec{background:#f8fafc;z-index:3}
+  .src-note{display:block;font-size:11px;color:#94a3b8;margin-top:3px;padding-left:2px;font-style:italic}
+  .cell .flag{display:block;font-size:11.5px;font-weight:600;margin-top:3px;padding-left:2px}
+  .cell.low .flag{color:var(--low)}
+  .cell.empty .flag{color:#475569}
+  .cell.bad .flag{color:var(--bad)}
+  .seg{display:inline-flex;border:1px solid var(--line2);border-radius:9px;overflow:hidden}
+  .seg button{border:0;background:#fff;padding:6px 10px;font-size:13px;font-weight:600;color:var(--muted);border-right:1px solid var(--line2)}
+  .seg button:last-child{border-right:0}
+  .seg button.on-approve{background:var(--ok);color:#fff}
+  .seg button.on-reject{background:var(--bad);color:#fff}
+  tr.rejected td{opacity:.55}
+  tr.rejected td.dec{opacity:1}
+  tr.approved td:first-child{box-shadow:inset 3px 0 0 var(--ok)}
+  .src-chip{font-size:12px;color:var(--muted);background:#f1f5f9;padding:2px 8px;border-radius:999px;white-space:nowrap}
+  .summary{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .stat{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:13.5px}
+  .stat b{font-size:15px}
+
+  /* Sheet */
+  .sheet-layout{display:grid;grid-template-columns:1fr;gap:18px}
+  .audit{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+  .gsheet{border:1px solid var(--line2);border-radius:12px;overflow:hidden;background:#fff}
+  .gs-top{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#f8fafc;border-bottom:1px solid var(--line)}
+  .gs-icon{width:30px;height:30px;border-radius:6px;background:var(--sheet-green);display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px}
+  .gs-title{font-weight:700}
+  .gs-title small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+  .gs-sim{margin-left:auto;font-size:12px;font-weight:700;color:#475569;background:#e2e8f0;padding:3px 9px;border-radius:999px}
+  .sheet-scroll{overflow:auto;max-height:560px}
+  table.gs{border-collapse:separate;border-spacing:0;font-size:13.5px;min-width:100%}
+  table.gs th,table.gs td{border-right:1px solid #e5e7eb;border-bottom:1px solid #e5e7eb;padding:6px 10px;white-space:nowrap;height:30px}
+  table.gs thead th{background:#f8f9fa;color:#5f6368;font-weight:600;text-align:center;position:sticky;top:0;z-index:2;font-size:12px}
+  table.gs .rn{background:#f8f9fa;color:#5f6368;text-align:center;width:42px;min-width:42px;position:sticky;left:0;font-size:12px}
+  table.gs tr.hdr td{font-weight:700;background:#f1f3f4}
+  table.gs tr.new td{background:#dcfce7}
+  table.gs tr.new td.rn{background:#bbf7d0;color:#14532d;font-weight:700}
+  .gs-tabs{display:flex;align-items:center;gap:4px;background:#f8f9fa;border-top:1px solid var(--line2);padding:6px 10px}
+  .gs-tab{background:#fff;border:1px solid var(--line2);border-bottom:3px solid var(--sheet-green);padding:4px 14px;border-radius:6px 6px 0 0;font-size:13px;font-weight:600}
+  .audit{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .audit li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px;background:#fff}
+  .audit li.undone{opacity:.6;background:#f8fafc}
+  .audit li.undone .a-main{text-decoration:line-through}
+  .audit .a-time{color:var(--muted);font-size:12.5px}
+  .audit .a-main{font-weight:600}
+  .audit .a-sub{color:var(--muted);font-size:12.5px}
+  .empty-state{color:var(--muted);text-align:center;padding:22px 10px;border:1px dashed var(--line2);border-radius:10px;font-size:14px}
+
+  /* Toast */
+  .toast{position:fixed;right:22px;bottom:22px;transform:translateY(12px);background:#0f172a;color:#fff;padding:11px 18px;border-radius:12px;box-shadow:0 10px 30px rgba(15,23,42,.3);opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:50;font-weight:500;max-width:90vw}
+  .toast.show{opacity:1;transform:translateY(0)}
+  footer.foot{margin-top:22px;text-align:center;color:var(--muted);font-size:12.5px}
+
+  @media (max-width:860px){
+    .capture-grid,.sheet-layout{grid-template-columns:1fr}
+    .step .label{font-size:13px}
+  }
+  @media (max-width:620px){
+    .wrap{padding:14px 12px 50px}
+    .card{padding:16px}
+    .map-head{display:none}
+    .map-row{grid-template-columns:1fr auto;grid-template-areas:"f t" "a a"}
+    .map-row .map-field{grid-area:f}
+    .map-row .arrow{display:none}
+    .map-row .map-target{grid-area:a}
+    .map-row .map-tag{grid-area:t}
+    .step .label{display:none}
+    .step.active .label{display:inline}
+  }
+  /* Review cards */
+  .review-list{display:grid;gap:12px}
+  .review-card{border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden;transition:border-color .15s,box-shadow .15s}
+  .review-card.approved{border-color:var(--ok-line);box-shadow:inset 4px 0 0 var(--ok)}
+  .review-card.rejected{border-color:var(--bad-line);box-shadow:inset 4px 0 0 var(--bad)}
+  .review-card.rejected .review-grid{opacity:.55}
+  .review-card-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px;background:#f8fafc;border-bottom:1px solid var(--line)}
+  .review-card-head .rownum{font-weight:700}
+  .dec-label{font-size:13px;font-weight:600;color:var(--muted);margin-left:auto}
+  .review-card.approved .dec-label{color:var(--ok)}
+  .review-card.rejected .dec-label{color:var(--bad)}
+  .review-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 14px;padding:14px}
+  .rf{min-width:0}
+  .rf.wide{grid-column:span 2}
+  .rf-label{display:block;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+  .rf .cell{min-width:0;max-width:none}
+  .rf .cell.wide{min-width:0;max-width:none}
+  @media (max-width:520px){.rf.wide{grid-column:span 1}}
+
+  /* ---------- Pilot signup ---------- */
+  .btn.pilot{background:#fff;border-color:#c7d2fe;color:var(--brand-d);box-shadow:0 1px 2px rgba(79,70,229,.08)}
+  .btn.pilot:hover:not(:disabled){background:var(--brand-soft);border-color:#a5b4fc}
+  .pilot-cta{display:flex;align-items:center;gap:18px;justify-content:space-between;flex-wrap:wrap;margin-top:18px;padding:20px 22px;border-radius:var(--radius);border:1px solid #c7d2fe;background:linear-gradient(120deg,#eef2ff 0%,#f5f3ff 60%,#fdf4ff 100%)}
+  .pilot-cta h3{margin:0 0 4px;font-size:18px;letter-spacing:-.01em}
+  .pilot-cta p{margin:0;color:#3730a3;max-width:720px}
+  .pilot-cta .btn{flex:none}
+
+  .modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:flex-start;justify-content:center;padding:32px 16px;overflow-y:auto;z-index:100}
+  .modal{background:#fff;border-radius:16px;box-shadow:0 24px 60px rgba(15,23,42,.3);width:100%;max-width:640px;position:relative;animation:modalIn .18s ease-out}
+  .modal.wide{max-width:1240px}
+  .admin-table th,.admin-table td{padding:8px 9px;font-size:13.5px}
+  .admin-table .nowrap{white-space:nowrap}
+  @keyframes modalIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.modal{animation:none}}
+  .modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:22px 24px 0}
+  .modal-head h2{margin:0 0 6px;font-size:21px;letter-spacing:-.01em}
+  .modal-head p{margin:0;color:var(--muted)}
+  .modal-close{border:0;background:#f1f5f9;color:#475569;width:34px;height:34px;border-radius:50%;font-size:20px;line-height:1;display:grid;place-items:center;flex:none}
+  .modal-close:hover{background:#e2e8f0;color:var(--ink)}
+  .modal-body{padding:18px 24px 24px}
+  body.modal-open{overflow:hidden}
+
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+  .form-grid .full{grid-column:1 / -1}
+  .fg{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .fg > label,.fg .fg-label{font-size:13.5px;font-weight:600}
+  .fg .opt{font-weight:400;color:var(--muted)}
+  .req{color:var(--bad)}
+  .fg input[type=text],.fg input[type=email],.fg select,.fg textarea{width:100%;border:1px solid var(--line2);border-radius:9px;padding:9px 11px;background:#fff}
+  .fg textarea{min-height:76px;resize:vertical}
+  .fg .err{color:var(--bad);font-size:12.5px;font-weight:600}
+  .fg input.invalid,.fg select.invalid{border-color:var(--bad-line);background:#fff7f7}
+  .choices{display:flex;gap:8px;flex-wrap:wrap}
+  .choice{position:relative}
+  .choice input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+  .choice span{display:inline-block;border:1px solid var(--line2);border-radius:999px;padding:7px 14px;font-size:14px;background:#fff}
+  .choice input:checked + span{background:var(--brand-soft);border-color:var(--brand);color:var(--brand-d);font-weight:600}
+  .choice input:focus-visible + span{outline:3px solid rgba(79,70,229,.35);outline-offset:1px}
+  .form-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+  .privacy-note{font-size:12.5px;color:var(--muted);max-width:420px}
+
+  .thanks{text-align:center;padding:14px 6px 6px}
+  .thanks .tick{width:60px;height:60px;border-radius:50%;background:var(--ok-soft);color:var(--ok);display:grid;place-items:center;margin:0 auto 14px;font-size:30px}
+  .thanks h3{margin:0 0 8px;font-size:21px}
+  .thanks p{margin:0 auto 8px;color:var(--muted);max-width:460px}
+  .thanks .thanks-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+
+  .admin-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .admin-table td{white-space:normal;max-width:220px;overflow-wrap:anywhere}
+  .status-pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:#f1f5f9;color:#475569}
+  .status-pill.sent{background:var(--ok-soft);color:var(--ok)}
+  .status-pill.failed{background:var(--bad-soft);color:var(--bad)}
+  .link-btn{border:0;background:none;padding:0;color:var(--muted);font-size:12.5px;text-decoration:underline;text-underline-offset:2px}
+  .link-btn:hover{color:var(--ink)}
+  @media (max-width:620px){
+    .form-grid{grid-template-columns:1fr}
+    .modal-backdrop{padding:12px 8px}
+    .modal-head,.modal-body{padding-left:16px;padding-right:16px}
+  }
+  /* Honeypot: kept out of sight and out of the tab order */
+  .hp{position:absolute!important;left:-10000px!important;top:auto;width:1px;height:1px;overflow:hidden}
+  #pilotForm{position:relative}
+
+  /* ================= Class Check-In (step 5) ================= */
+  /* Settings */
+  .settings{display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap;margin-bottom:16px}
+  .settings .fg{display:flex;flex-direction:column;gap:5px}
+  .settings label{font-size:12.5px;font-weight:700;color:var(--muted)}
+  .settings .with-unit{display:flex;align-items:center;gap:6px}
+  .settings input[type=number]{width:92px}
+  .legend-bands{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+  .band{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:5px 10px;border-radius:999px;border:1px solid}
+  .band i{width:10px;height:10px;border-radius:50%;display:inline-block}
+  .band.green{background:var(--ok-soft);border-color:var(--ok-line);color:#14532d}
+  .band.green i{background:#22c55e}
+  .band.yellow{background:var(--warn-soft);border-color:var(--warn-line);color:#713f12}
+  .band.yellow i{background:#eab308}
+  .band.red{background:var(--bad-soft);border-color:var(--bad-line);color:#7f1d1d}
+  .band.red i{background:#ef4444}
+  .settings-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .batch-note{flex-basis:100%;margin:0}
+
+  /* Board */
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start}
+  .board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .col{border-radius:var(--radius);border:1px solid var(--line);background:#fff;box-shadow:var(--shadow);overflow:hidden;min-height:220px;display:flex;flex-direction:column}
+  .col-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .col-head .t{display:flex;align-items:center;gap:8px;font-weight:700}
+  .col-head .dot{width:12px;height:12px;border-radius:50%}
+  .col-head small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+  .count{min-width:30px;text-align:center;font-weight:800;border-radius:999px;padding:2px 9px;font-size:14px}
+  .col.green .col-head{background:linear-gradient(180deg,#f0fdf4,#fff)}
+  .col.green .dot{background:#22c55e}
+  .col.green .count{background:var(--ok-soft);color:#14532d}
+  .col.yellow .col-head{background:linear-gradient(180deg,#fefce8,#fff)}
+  .col.yellow .dot{background:#eab308}
+  .col.yellow .count{background:var(--warn-soft);color:#713f12}
+  .col.red .col-head{background:linear-gradient(180deg,#fef2f2,#fff)}
+  .col.red .dot{background:#ef4444}
+  .col.red .count{background:var(--bad-soft);color:#7f1d1d}
+  .col-body{padding:10px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .col-empty{color:var(--muted);font-size:13px;text-align:center;padding:18px 8px;border:1px dashed var(--line2);border-radius:10px}
+
+  .student{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;background:#fff;padding:9px 10px;transition:box-shadow .15s,border-color .15s}
+  .student:hover{border-color:#a5b4fc;box-shadow:0 4px 12px rgba(79,70,229,.10)}
+  .avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;flex:none;background:var(--brand-soft);color:var(--brand-d)}
+  .s-main{flex:1;min-width:0}
+  .s-name{font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .s-sub{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .s-score{font-weight:800;font-size:17px;flex:none}
+  .col.green .s-score{color:var(--ok)}
+  .col.yellow .s-score{color:var(--warn)}
+  .col.red .s-score{color:var(--bad)}
+  .mail-badge{font-size:15px;line-height:1}
+  .move-tag{font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px}
+  .move-tag.up{background:var(--ok-soft);color:#14532d}
+  .move-tag.down{background:var(--bad-soft);color:#7f1d1d}
+  .student.moved{animation:pop .7s ease}
+  @keyframes pop{0%{box-shadow:0 0 0 0 rgba(79,70,229,.45)}60%{box-shadow:0 0 0 8px rgba(79,70,229,0)}100%{box-shadow:0 0 0 0 rgba(79,70,229,0)}}
+  @media (prefers-reduced-motion:reduce){.student.moved{animation:none}}
+
+  /* Messages panel */
+  .panel{display:flex;flex-direction:column;gap:14px}
+  .panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .switch{position:relative;display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;font-size:14px}
+  .switch input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+  .switch .track{width:46px;height:26px;border-radius:999px;background:#cbd5e1;position:relative;transition:background .2s;flex:none}
+  .switch .track::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+  .switch input:checked + .track{background:var(--brand)}
+  .switch input:checked + .track::after{transform:translateX(20px)}
+  .switch input:focus-visible + .track{outline:3px solid rgba(79,70,229,.35);outline-offset:2px}
+  .note{font-size:13px;border-radius:10px;padding:9px 12px;border:1px solid}
+  .note.info{background:#eff6ff;border-color:#bfdbfe;color:#1e3a8a}
+  .note.warn{background:#fffbeb;border-color:#fcd34d;color:#78350f}
+  .opts{display:grid;gap:12px}
+  .choice{position:relative}
+  .choice input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+  .choice span{display:inline-block;border:1px solid var(--line2);border-radius:999px;padding:6px 13px;font-size:14px;background:#fff}
+  .choice input:checked + span{background:var(--brand-soft);border-color:var(--brand);color:var(--brand-d);font-weight:600}
+  .choice input:focus-visible + span{outline:3px solid rgba(79,70,229,.35);outline-offset:1px}
+  textarea.tpl{width:100%;min-height:110px;resize:vertical;line-height:1.45}
+  .ph-list{display:flex;gap:6px;flex-wrap:wrap}
+  .ph{border:1px dashed var(--line2);background:#f8fafc;border-radius:7px;padding:2px 8px;font-size:12.5px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;cursor:pointer}
+  .ph:hover{border-color:var(--brand);color:var(--brand-d)}
+  .cci-preview{border:1px solid var(--line);border-radius:12px;background:#f8fafc;padding:12px}
+  .cci-preview .meta{font-size:12.5px;color:var(--muted);margin-bottom:6px}
+  .cci-preview .body{white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+  .cci-preview select{width:100%;margin-bottom:8px}
+  .rule{font-size:12.5px;color:var(--muted)}
+
+  .outbox{display:grid;gap:10px}
+  .cci-msg{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}
+  .cci-msg.skipped{opacity:.7}
+  .cci-msg-head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap}
+  .cci-msg-head b{font-size:14.5px}
+  .cci-msg .body{white-space:pre-wrap;font-size:13.5px;margin:6px 0;color:#1e293b}
+  .cci-msg textarea{width:100%;min-height:90px}
+  .cci-msg-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .cci-msg .status{font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap}
+  .cci-msg .status.queued{background:var(--brand-soft);color:var(--brand-d)}
+  .cci-msg .status.sent{background:var(--ok-soft);color:#14532d}
+  .cci-msg .status.skipped{background:#f1f5f9;color:#475569}
+  .chan{font-size:12px;color:var(--muted)}
+
+  /* Modals */
+  .detail-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+  .pill.green{background:var(--ok-soft);color:#14532d}
+  .pill.yellow{background:var(--warn-soft);color:#713f12}
+  .pill.red{background:var(--bad-soft);color:#7f1d1d}
+  .latest{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#f8fafc;margin-bottom:14px}
+  table.hist{width:100%;border-collapse:collapse;font-size:14px}
+  table.hist th,table.hist td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left}
+  table.hist th{font-size:12.5px;color:var(--muted)}
+  table.hist td.num{text-align:right;font-weight:700}
+  .bars{display:flex;align-items:flex-end;gap:8px;height:90px;margin:12px 0 4px;padding:0 4px;border-bottom:1px solid var(--line2);position:relative}
+  .bar{flex:1;border-radius:6px 6px 0 0;min-width:14px;position:relative;background:#c7d2fe}
+  .bar.green{background:#86efac}.bar.yellow{background:#fde047}.bar.red{background:#fca5a5}
+  .bar span{position:absolute;top:-20px;left:0;right:0;text-align:center;font-size:11.5px;font-weight:700;color:#334155}
+  .line-marker{position:absolute;left:0;right:0;border-top:2px dashed #94a3b8}
+
+
+  @media (max-width:1100px){.layout{grid-template-columns:1fr}}
+  @media (max-width:760px){
+    .board{grid-template-columns:1fr}
+    .col{min-height:0}
+    .legend-bands{margin-left:0}
+    .settings{gap:12px}
+  }
+
+  .cci-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .cci-head h2{margin:0 0 4px;font-size:19px}
+  .cci-head .sub{margin:0;color:var(--muted)}
+  .cci-settings{margin-bottom:16px;background:#f8fafc;box-shadow:none}
+  .src-tag{font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px;background:#e0f2fe;color:#075985}
+  .src-tag.sample{background:#f1f5f9;color:#475569}
+  .src-tag.sim{background:#ede9fe;color:#5b21b6}
+  .student.from-sheet{border-left:4px solid #38bdf8}
+  .cci-next{display:flex;justify-content:flex-end;gap:10px;margin-top:16px;flex-wrap:wrap}
+  .student:focus-visible{outline:3px solid rgba(79,70,229,.35);outline-offset:1px}
+  #panel5 .settings input[type=number]{border:1px solid var(--line2);border-radius:9px;padding:8px 10px;background:#fff}
+  .cci-sheet-next{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;padding:12px 16px;border:1px solid #bae6fd;background:#f0f9ff;border-radius:12px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h11v4H4zM4 11h7M4 15h7M4 19h7"/><path d="M14 16l2.5 2.5L21 14"/></svg>
+      </div>
+      <div>
+        <h1>Approve &amp; Append</h1>
+        <p>Form data in. A human checks it. Clean rows land in your sheet.</p>
+      </div>
+    </div>
+    <div class="head-right">
+      <span class="badge" title="This demo runs entirely in your browser. There is no server and no Google connection.">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        Demo — no data leaves your browser
+      </span>
+      <button class="btn sm pilot" id="btnPilotHeader" type="button" data-open-pilot>Join the free pilot</button>
+      <button class="btn sm ghost" id="btnStartOverTop" type="button">Start over</button>
+    </div>
+  </header>
+
+  <nav class="stepper" aria-label="Steps">
+    <button class="step" type="button" data-step="1"><span class="num">1</span><span class="label">Input</span></button>
+    <div class="step-line" data-line="1"></div>
+    <button class="step" type="button" data-step="2"><span class="num">2</span><span class="label">Map</span></button>
+    <div class="step-line" data-line="2"></div>
+    <button class="step" type="button" data-step="3"><span class="num">3</span><span class="label">Review &amp; Approve</span></button>
+    <div class="step-line" data-line="3"></div>
+    <button class="step" type="button" data-step="4"><span class="num">4</span><span class="label">Sheet</span></button>
+    <div class="step-line" data-line="4"></div>
+    <button class="step" type="button" data-step="5"><span class="num">5</span><span class="label">Class Check-In</span></button>
+  </nav>
+
+  <!-- ============ STEP 1: INPUT ============ -->
+  <section class="card" id="panel1" data-panel="1">
+    <h2>1 · Bring in your form data</h2>
+    <p class="sub">For answers that are stuck in an email, a file export, or on a screen — anywhere except already in a spreadsheet.</p>
+
+    <div class="tabs" role="tablist">
+      <button class="tab active" type="button" role="tab" data-tab="paste" aria-selected="true">📋 Paste text</button>
+      <button class="tab" type="button" role="tab" data-tab="file" aria-selected="false">📄 Upload CSV / JSON</button>
+      <button class="tab" type="button" role="tab" data-tab="capture" aria-selected="false">🖥️ Screen capture</button>
+    </div>
+
+    <!-- Paste -->
+    <div id="tab-paste" class="tabpanel">
+      <textarea class="paste" id="pasteArea" spellcheck="false" placeholder="Paste an email, a copied form, or a chat message.&#10;&#10;Example:&#10;Name: Jane Doe&#10;Email: jane@example.com&#10;&#10;---&#10;&#10;Name: John Smith&#10;Email: john@example.com"></textarea>
+      <div class="row-between">
+        <span class="hint">Reads <code>Label: value</code> lines. Separate several submissions with a blank line or <code>---</code>.</span>
+        <div class="inline">
+          <button class="btn sm" type="button" id="btnPasteSample">Load sample</button>
+          <button class="btn sm ghost" type="button" id="btnPasteClear">Clear</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- File -->
+    <div id="tab-file" class="tabpanel" hidden>
+      <div class="dropzone" id="dropzone">
+        <div class="dz-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+        </div>
+        <h3>Drop a CSV or JSON export here</h3>
+        <p>From Typeform, Jotform, an LMS quiz, or any tool that exports rows.</p>
+        <div class="dz-buttons">
+          <button class="btn" type="button" id="btnChooseFile">Choose file</button>
+          <button class="btn" type="button" id="btnFileSample">Load sample</button>
+        </div>
+        <input type="file" id="fileInput" accept=".csv,.json,.tsv,.txt,text/csv,application/json" hidden>
+      </div>
+    </div>
+
+    <!-- Capture -->
+    <div id="tab-capture" class="tabpanel" hidden>
+      <div class="capture-grid">
+        <div>
+          <div class="capture-actions">
+            <button class="btn primary" type="button" id="btnCapture">Capture screen</button>
+            <button class="btn" type="button" id="btnCaptureSample">Use sample screenshot</button>
+          </div>
+          <p class="hint" style="margin:0 0 12px">Your browser will ask which tab, window, or screen to share. One frame is grabbed and sharing stops right away.</p>
+          <div class="thumb-box" id="thumbBox">
+            <div class="thumb-empty">No screenshot yet.<br>Capture your screen or use the sample.</div>
+          </div>
+          <div id="captureMsg"></div>
+        </div>
+        <div>
+          <div class="preview-head">
+            <span class="section-title" style="margin:0">Extracted fields</span>
+            <span class="sim-tag" id="ocrTag" hidden>OCR simulated in demo</span>
+          </div>
+          <div id="ocrFields"><div class="empty-state">Extracted fields will appear here after a capture.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="inputMsg"></div>
+
+    <!-- Shared preview -->
+    <div class="preview" id="inputPreview" hidden>
+      <div class="msg info" id="otherSourceNote" hidden style="margin:0 0 12px"></div>
+      <div class="preview-head">
+        <span class="section-title" style="margin:0">Detected submissions</span>
+        <span class="pill" id="previewCount"></span>
+      </div>
+      <div class="table-scroll"><table class="data" id="previewTable"></table></div>
+    </div>
+
+    <div class="actions">
+      <span class="hint" id="inputSourceHint"></span>
+      <div class="right">
+        <button class="btn primary" type="button" id="btnToMap" disabled>Continue to mapping →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STEP 2: MAP ============ -->
+  <section class="card" id="panel2" data-panel="2" hidden>
+    <h2>2 · Map fields to sheet columns</h2>
+    <p class="sub">Fields are matched to columns by name automatically. Change any of them, or ignore a field you don't need.</p>
+
+    <div class="map-toolbar">
+      <div class="field-group">
+        <label for="destSheet">Destination sheet <span class="muted">(simulated)</span></label>
+        <select id="destSheet"></select>
+      </div>
+      <div class="field-group">
+        <label for="tplSelect">Saved templates</label>
+        <div class="inline">
+          <select id="tplSelect"><option value="">— none —</option></select>
+          <button class="btn sm" type="button" id="btnTplLoad">Load</button>
+          <button class="btn sm ghost danger-ghost" type="button" id="btnTplDelete" title="Delete selected template">Delete</button>
+        </div>
+      </div>
+      <div class="field-group">
+        <label for="tplName">Save current mapping as</label>
+        <div class="inline">
+          <input type="text" id="tplName" placeholder="e.g. New client intake" maxlength="60">
+          <button class="btn sm" type="button" id="btnTplSave">Save template</button>
+        </div>
+      </div>
+      <div class="field-group">
+        <label>&nbsp;</label>
+        <button class="btn sm" type="button" id="btnAutoMatch">↻ Auto-match by name</button>
+      </div>
+    </div>
+
+    <div class="map-list" id="mapList"></div>
+    <p class="dest-note" id="mapNote"></p>
+
+    <div class="actions">
+      <button class="btn" type="button" data-goto="1">← Back</button>
+      <div class="right">
+        <button class="btn primary" type="button" id="btnToReview">Continue to review →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STEP 3: REVIEW ============ -->
+  <section class="card" id="panel3" data-panel="3" hidden>
+    <h2>3 · Review &amp; approve</h2>
+    <p class="sub">Check every value, fix anything that looks off, then approve the rows you want to add.</p>
+
+    <div class="lock-banner">
+      <div class="lock" aria-hidden="true">🔒</div>
+      <div>
+        <strong>Nothing is written until you approve.</strong>
+        <span>These rows are only a pending preview. The sheet changes only when you click “Approve &amp; append”, and only for rows you marked Approve.</span>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span><i class="l-low"></i>Low confidence</span>
+      <span><i class="l-empty"></i>Empty</span>
+      <span><i class="l-bad"></i>Looks invalid (e.g. bad email)</span>
+    </div>
+
+    <div class="row-between" style="margin:0 0 10px">
+      <span class="hint" id="reviewMeta"></span>
+      <div class="inline">
+        <button class="btn sm" type="button" id="btnApproveAllPending">Mark all as Approve</button>
+        <button class="btn sm ghost" type="button" id="btnClearDecisions">Clear choices</button>
+      </div>
+    </div>
+
+    <div class="review-list" id="reviewTable"></div>
+    <div class="summary" id="reviewSummary"></div>
+
+    <div class="actions">
+      <button class="btn" type="button" data-goto="2">← Back</button>
+      <div class="right">
+        <span class="hint" id="approveHint"></span>
+        <button class="btn success" type="button" id="btnAppend" disabled>Approve 0 rows &amp; append</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STEP 4: SHEET ============ -->
+  <section class="card" id="panel4" data-panel="4" hidden>
+    <h2>4 · Your sheet</h2>
+    <p class="sub">In the real product this is your Google Sheet. In this demo it's a simulated spreadsheet stored only in this browser.</p>
+
+    <div class="sheet-layout">
+      <div>
+        <div class="row-between" style="margin:0 0 10px">
+          <div class="inline">
+            <label for="sheetView" class="hint">Viewing:</label>
+            <select id="sheetView"></select>
+          </div>
+          <div class="inline">
+            <button class="btn sm" type="button" id="btnUndo" disabled>↶ Undo last append</button>
+          </div>
+        </div>
+        <div class="gsheet">
+          <div class="gs-top">
+            <div class="gs-icon">▦</div>
+            <div class="gs-title"><span id="gsTitle"></span><small>Google Sheets · owned by you</small></div>
+            <span class="gs-sim">Simulated sheet</span>
+          </div>
+          <div class="sheet-scroll"><table class="gs" id="sheetTable"></table></div>
+          <div class="gs-tabs"><span class="gs-tab" id="gsTabName">Responses</span></div>
+        </div>
+        <div class="legend" style="margin-top:10px"><span><i style="background:#dcfce7;border-color:#86efac"></i>Rows added by Approve &amp; Append</span></div>
+        <div class="cci-sheet-next" id="cciSheetNext">
+          <div><b>Next: Class Check-In</b><br><span class="hint">Approved quiz scores go onto the class board (Passing / Needs some work / Failing).</span></div>
+          <button class="btn primary" type="button" data-goto="5">Class Check-In →</button>
+        </div>
+      </div>
+
+      <aside>
+        <div class="section-title">Audit log</div>
+        <ul class="audit" id="auditList"></ul>
+        <div class="empty-state" id="auditEmpty">No appends yet. Approved rows will be logged here with a timestamp and source.</div>
+        <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn sm" type="button" data-goto="1">＋ Add another batch</button>
+          <button class="btn sm ghost danger-ghost" type="button" id="btnResetSheet">Reset demo data</button>
+        </div>
+      </aside>
+    </div>
+
+    <div class="pilot-cta" id="pilotCta" hidden>
+      <div>
+        <h3>Want to try this with your own form data?</h3>
+        <p>Join the free pilot. We'll set it up on your real Google Sheet for your next batch, and you approve every row before it's added.</p>
+      </div>
+      <button class="btn primary" type="button" data-open-pilot>Join the free pilot</button>
+    </div>
+  </section>
+
+  <!-- ============ STEP 5: CLASS CHECK-IN ============ -->
+  <section id="panel5" data-panel="5" hidden>
+    <div class="cci-head">
+      <div>
+        <h2>5 · Class Check-In</h2>
+        <p class="sub">Scores from the approved sheet land on a three-column board with the class. Sample class data — nothing here is a real student, and no message is ever sent.</p>
+      </div>
+      <span class="badge">Sample data · demo only</span>
+    </div>
+
+    <section class="card settings cci-settings" aria-label="Class Check-In settings">
+      <div class="fg">
+        <label for="cciPassLine">Passing line</label>
+        <div class="with-unit"><input type="number" id="cciPassLine" min="1" max="100" step="1" inputmode="numeric" value="70"><span class="hint">%</span></div>
+      </div>
+      <div class="fg">
+        <label for="cciBandWidth">"Needs some work" band</label>
+        <div class="with-unit"><input type="number" id="cciBandWidth" min="0" max="50" step="1" inputmode="numeric" value="10"><span class="hint">points below the line</span></div>
+      </div>
+      <div class="legend-bands" id="cciLegend"></div>
+      <div class="settings-actions">
+        <button class="btn primary" type="button" id="cciBtnBatch">＋ Add/approve new batch</button>
+        <button class="btn" type="button" id="cciBtnReset">↺ Reset check-in</button>
+      </div>
+      <p class="hint batch-note" id="cciSourceNote"></p>
+    </section>
+
+    <div class="layout">
+      <section class="board" aria-label="Class board">
+        <div class="col green" data-col="green">
+          <div class="col-head"><div class="t"><span class="dot"></span><div>Passing<small id="cciRangeGreen"></small></div></div><span class="count" id="cciCountGreen">0</span></div>
+          <div class="col-body" id="cciBodyGreen"></div>
+        </div>
+        <div class="col yellow" data-col="yellow">
+          <div class="col-head"><div class="t"><span class="dot"></span><div>Needs some work<small id="cciRangeYellow"></small></div></div><span class="count" id="cciCountYellow">0</span></div>
+          <div class="col-body" id="cciBodyYellow"></div>
+        </div>
+        <div class="col red" data-col="red">
+          <div class="col-head"><div class="t"><span class="dot"></span><div>Failing<small id="cciRangeRed"></small></div></div><span class="count" id="cciCountRed">0</span></div>
+          <div class="col-body" id="cciBodyRed"></div>
+        </div>
+      </section>
+
+      <aside class="card panel" aria-label="Check-in messages">
+        <div class="panel-head">
+          <h2>Check-in messages</h2>
+          <label class="switch"><input type="checkbox" id="cciMsgToggle"><span class="track" aria-hidden="true"></span><span id="cciMsgToggleLabel">Off</span></label>
+        </div>
+        <div class="note info">Demo only: no email or text is ever sent, and this page makes no network requests.</div>
+
+        <div class="opts">
+          <div class="fg">
+            <span class="lbl">Channel</span>
+            <div class="choices" role="radiogroup" aria-label="Channel">
+              <label class="choice"><input type="radio" name="cciChannel" value="email"><span>Email</span></label>
+              <label class="choice"><input type="radio" name="cciChannel" value="text"><span>Text</span></label>
+              <label class="choice"><input type="radio" name="cciChannel" value="both"><span>Both</span></label>
+            </div>
+            <div class="note warn" id="cciTextNote" hidden>Text is an add-on: it needs a texting service and students' or families' consent before any text could be sent.</div>
+          </div>
+
+          <div class="fg">
+            <span class="lbl">When a student drops into Failing</span>
+            <div class="choices" role="radiogroup" aria-label="Send mode">
+              <label class="choice"><input type="radio" name="cciMode" value="approval"><span>Queue for my approval</span></label>
+              <label class="choice"><input type="radio" name="cciMode" value="auto"><span>Send automatically</span></label>
+            </div>
+          </div>
+
+          <div class="fg">
+            <label for="cciClassName">Class name</label>
+            <input type="text" id="cciClassName" maxlength="60">
+          </div>
+
+          <div class="fg">
+            <label for="cciTemplate">Message template</label>
+            <textarea class="tpl" id="cciTemplate"></textarea>
+            <div class="ph-list" aria-label="Insert placeholder">
+              <button class="ph" type="button" data-ph="{first name}">{first name}</button>
+              <button class="ph" type="button" data-ph="{class}">{class}</button>
+              <button class="ph" type="button" data-ph="{score}">{score}</button>
+              <button class="ph" type="button" data-ph="{assignment}">{assignment}</button>
+            </div>
+          </div>
+
+          <div class="fg">
+            <label for="cciPreviewStudent">Live preview for</label>
+            <div class="cci-preview">
+              <select id="cciPreviewStudent"></select>
+              <div class="meta" id="cciPreviewMeta"></div>
+              <div class="body" id="cciPreviewBody"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="cciOutboxSection" hidden>
+          <div class="section-title">Outbox</div>
+          <p class="rule" style="margin:0 0 8px">Rule: at most one message per drop into Failing. A student who stays in red isn't messaged again; a new message is only possible if they leave red and drop back in.</p>
+          <div class="outbox" id="cciOutbox"></div>
+          <div class="empty-state" id="cciOutboxEmpty">No check-in messages yet. One is queued when a student drops into Failing.</div>
+        </div>
+      </aside>
+    </div>
+
+
+    <div class="cci-next">
+      <button class="btn" type="button" data-goto="4">← Back to sheet</button>
+      <button class="btn" type="button" data-goto="1">＋ Add another batch</button>
+    </div>
+  </section>
+
+  <footer class="foot">Approve &amp; Append · clickable validation demo · Simulated Google Sheet — there is no real Google connection.
+    · <button class="link-btn" type="button" id="btnAdminSignups">Pilot signups (0)</button></footer>
+</div>
+
+<div class="modal-backdrop" id="cciDetailModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="detailName">
+    <div class="modal-head">
+      <div>
+        <h2 id="detailName"></h2>
+        <div class="detail-top" id="cciDetailStatus"></div>
+      </div>
+      <button class="modal-close" type="button" data-cci-close aria-label="Close">×</button>
+    </div>
+    <div class="modal-body" id="cciDetailBody"></div>
+  </div>
+</div>
+
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ============ PILOT SIGNUP MODAL ============ -->
+<div class="modal-backdrop" id="pilotModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pilotTitle">
+    <div class="modal-head">
+      <div>
+        <h2 id="pilotTitle">Join the free pilot</h2>
+        <p id="pilotIntro">The pilot is free. We'll set Approve &amp; Append up on your real Google Sheet and use it with your next batch of form data, with you approving every row.</p>
+      </div>
+      <button class="modal-close" type="button" data-close-modal aria-label="Close">×</button>
+    </div>
+    <div class="modal-body">
+      <form id="pilotForm" novalidate>
+        <div class="form-grid">
+          <div class="fg">
+            <label for="suName">Name <span class="req" aria-hidden="true">*</span></label>
+            <input type="text" id="suName" name="name" autocomplete="name" required>
+            <span class="err" id="suNameErr" hidden>Please enter your name.</span>
+          </div>
+          <div class="fg">
+            <label for="suEmail">Email <span class="req" aria-hidden="true">*</span></label>
+            <input type="email" id="suEmail" name="email" autocomplete="email" required>
+            <span class="err" id="suEmailErr" hidden>Please enter a valid email address.</span>
+          </div>
+          <div class="fg">
+            <label for="suRole">Role</label>
+            <select id="suRole" name="role">
+              <option value="">Choose one…</option>
+              <option>Teacher</option>
+              <option>Tutor</option>
+              <option>Freelancer</option>
+              <option>Small business</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label for="suOrg">School or business <span class="opt">(optional)</span></label>
+            <input type="text" id="suOrg" name="organization" autocomplete="organization">
+          </div>
+          <div class="fg">
+            <label for="suUse">What would you use it for?</label>
+            <select id="suUse" name="use_case">
+              <option value="">Choose one…</option>
+              <option value="Quiz scores">Quiz scores</option>
+              <option value="Intake forms">Intake forms</option>
+              <option value="Paper forms">Paper forms</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="fg" id="suUseOtherWrap" hidden>
+            <label for="suUseOther">Tell us a bit more <span class="opt">(optional)</span></label>
+            <input type="text" id="suUseOther" name="use_case_other" placeholder="e.g. permission slips, emailed applications">
+          </div>
+          <div class="fg">
+            <label for="suNext">When is your next quiz, assignment, or form batch due? <span class="opt">(optional)</span></label>
+            <input type="text" id="suNext" name="next_batch" placeholder="A date or a few words, e.g. next Friday">
+          </div>
+          <div class="fg full">
+            <span class="fg-label" id="suPayLabel">Would you pay for this if it saves you time?</span>
+            <div class="choices" role="radiogroup" aria-labelledby="suPayLabel">
+              <label class="choice"><input type="radio" name="would_pay" value="Yes"><span>Yes</span></label>
+              <label class="choice"><input type="radio" name="would_pay" value="Maybe"><span>Maybe</span></label>
+              <label class="choice"><input type="radio" name="would_pay" value="Need to ask my school"><span>Need to ask my school</span></label>
+            </div>
+          </div>
+          <div class="fg full">
+            <label for="suNotes">Notes <span class="opt">(optional)</span></label>
+            <textarea id="suNotes" name="notes" placeholder="Anything about the forms you work with today"></textarea>
+          </div>
+          <!-- Honeypot for FormSubmit: hidden from people; bots that fill it are silently ignored. -->
+          <div class="hp" aria-hidden="true">
+            <label for="suHoney">Leave this field empty</label>
+            <input type="text" id="suHoney" name="_honey" tabindex="-1" autocomplete="off">
+          </div>
+        </div>
+        <div class="form-foot">
+          <span class="privacy-note" id="suPrivacy"></span>
+          <div class="inline">
+            <button class="btn" type="button" data-close-modal>Cancel</button>
+            <button class="btn primary" type="submit" id="suSubmit">Join the pilot</button>
+          </div>
+        </div>
+      </form>
+
+      <div class="thanks" id="pilotThanks" hidden>
+        <div class="tick" aria-hidden="true">✓</div>
+        <h3 id="thanksTitle">Thanks for joining the pilot!</h3>
+        <p id="thanksText"></p>
+        <div class="msg warn" id="thanksWarn" hidden style="text-align:left"></div>
+        <div class="thanks-actions">
+          <a class="btn primary" id="btnSendEmail" href="#" hidden>Send by email</a>
+          <button class="btn" type="button" id="btnRetrySend" hidden>Try sending again</button>
+          <button class="btn" type="button" data-close-modal>Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ADMIN: PILOT SIGNUPS ============ -->
+<div class="modal-backdrop" id="adminModal" hidden>
+  <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+    <div class="modal-head">
+      <div>
+        <h2 id="adminTitle">Pilot signups</h2>
+        <p>Signups saved in this browser. Export them as CSV to keep a copy.</p>
+      </div>
+      <button class="modal-close" type="button" data-close-modal aria-label="Close">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="admin-toolbar">
+        <span class="pill" id="adminCount">0 signups</span>
+        <div class="inline" id="adminActions">
+          <button class="btn sm" type="button" id="btnExportCsv">⬇ Export CSV</button>
+          <button class="btn sm ghost danger-ghost" type="button" id="btnClearSignups">Clear</button>
+        </div>
+        <div class="inline" id="adminConfirm" hidden>
+          <span class="hint">Delete all saved signups from this browser?</span>
+          <button class="btn sm" type="button" id="btnClearYes" style="color:var(--bad)">Yes, clear</button>
+          <button class="btn sm" type="button" id="btnClearNo">Cancel</button>
+        </div>
+      </div>
+      <div class="table-scroll" id="adminTableWrap"><table class="data admin-table" id="adminTable"></table></div>
+      <div class="empty-state" id="adminEmpty">No pilot signups saved in this browser yet.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ====================================================================== *
+   *  CONFIG — pilot signup delivery                                        *
+   *                                                                        *
+   *  SIGNUP_ENDPOINT : URL that receives each signup as a POST request.    *
+   *                    Works with a Formspree form endpoint                *
+   *                    (e.g. "https://formspree.io/f/abcdwxyz") or a       *
+   *                    Google Apps Script web app URL                      *
+   *                    (e.g. "https://script.google.com/macros/s/.../exec").*
+   *                    Leave "" to disable.                                 *
+   *                                                                        *
+   *  SIGNUP_EMAIL    : Address that receives signups by email. If set and  *
+   *                    SIGNUP_ENDPOINT is empty, the thank-you screen      *
+   *                    offers a "Send by email" button that opens the      *
+   *                    visitor's email app with the signup prefilled.      *
+   *                    Leave "" to disable.                                 *
+   *                                                                        *
+   *  Every signup is ALWAYS also saved in this browser's localStorage      *
+   *  (see "Pilot signups" in the page footer, which can export CSV).       *
+   * ====================================================================== */
+  var CONFIG = {
+    SIGNUP_EMAIL: "andrescortez018745@gmail.com",
+    SIGNUP_ENDPOINT: "https://formsubmit.co/ajax/andrescortez018745@gmail.com"
+  };
+</script>
+<script>
+(function () {
+  'use strict';
+
+  var SIGNUP_EMAIL = String((typeof CONFIG !== 'undefined' && CONFIG.SIGNUP_EMAIL) || '').trim();
+  var SIGNUP_ENDPOINT = String((typeof CONFIG !== 'undefined' && CONFIG.SIGNUP_ENDPOINT) || '').trim();
+
+  /* ------------------------------------------------------------------ *
+   * Storage (safe: falls back to memory if localStorage is unavailable) *
+   * ------------------------------------------------------------------ */
+  var mem = {};
+  var storage = {
+    get: function (k) {
+      try { var v = localStorage.getItem(k); return v === null ? (k in mem ? mem[k] : null) : v; }
+      catch (e) { return k in mem ? mem[k] : null; }
+    },
+    set: function (k, v) {
+      mem[k] = v;
+      try { localStorage.setItem(k, v); } catch (e) { /* memory only */ }
+    },
+    remove: function (k) {
+      delete mem[k];
+      try { localStorage.removeItem(k); } catch (e) { /* ignore */ }
+    }
+  };
+  var KEY_SHEETS = 'approveAppend.demo.sheets.v1';
+  var KEY_AUDIT = 'approveAppend.demo.audit.v1';
+  var KEY_TPLS = 'approveAppend.demo.templates.v1';
+  var KEY_SIGNUPS = 'approveAppend.pilot.signups.v1';
+
+  function loadJSON(key, fallback) {
+    try { var raw = storage.get(key); if (!raw) return fallback; var v = JSON.parse(raw); return v == null ? fallback : v; }
+    catch (e) { return fallback; }
+  }
+  function saveJSON(key, val) { storage.set(key, JSON.stringify(val)); }
+
+  /* ------------------------------------------------------------------ *
+   * Utilities                                                          *
+   * ------------------------------------------------------------------ */
+  var uidCounter = 0;
+  function uid(prefix) { uidCounter++; return (prefix || 'id') + '_' + Date.now().toString(36) + '_' + uidCounter; }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function norm(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ''); }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+  function fmtTime(iso) {
+    try {
+      return new Date(iso).toLocaleString('en-US', {
+        timeZone: 'America/Los_Angeles', month: 'short', day: 'numeric', year: 'numeric',
+        hour: 'numeric', minute: '2-digit'
+      }) + ' PT';
+    } catch (e) { return iso; }
+  }
+  function fmtTimeShort(iso) {
+    try {
+      var d = new Date(iso);
+      return d.toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles', month: 'short', day: 'numeric', year: 'numeric' }) + ', ' +
+        d.toLocaleTimeString('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: '2-digit' }) + ' PT';
+    } catch (e) { return iso; }
+  }
+  function colLetter(i) {
+    var s = ''; i++;
+    while (i > 0) { var m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); }
+    return s;
+  }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 3200);
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Simulated destination sheets                                       *
+   * ------------------------------------------------------------------ */
+  function seedSheets() {
+    return {
+      intake: {
+        id: 'intake',
+        title: 'Client Intake — Responses',
+        tab: 'Intake',
+        columns: ['Submitted', 'Full Name', 'Email', 'Phone', 'Company', 'Service', 'Budget', 'Preferred Start', 'Notes'],
+        rows: [
+          { id: 'seed_i1', origin: 'seed', values: { 'Submitted': '2026-11-24', 'Full Name': 'Elena Vasquez', 'Email': 'elena@vasquezstudio.com', 'Phone': '415-555-0101', 'Company': 'Vasquez Studio', 'Service': 'Logo refresh', 'Budget': '$1,500', 'Preferred Start': 'Dec 2026', 'Notes': 'Referred by a past client' } },
+          { id: 'seed_i2', origin: 'seed', values: { 'Submitted': '2026-11-30', 'Full Name': 'Tom Becker', 'Email': 'tom.becker@beckerhvac.com', 'Phone': '650-555-0177', 'Company': 'Becker HVAC', 'Service': 'Intake form digitization', 'Budget': '$3,000', 'Preferred Start': 'ASAP', 'Notes': 'Paper forms today' } },
+          { id: 'seed_i3', origin: 'seed', values: { 'Submitted': '2026-12-03', 'Full Name': 'Hannah Brooks', 'Email': 'hannah@brooksevents.com', 'Phone': '510-555-0120', 'Company': 'Brooks Events', 'Service': 'Booking page', 'Budget': '$2,000', 'Preferred Start': 'Jan 2027', 'Notes': '' } }
+        ]
+      },
+      quiz: {
+        id: 'quiz',
+        title: 'Period 3 Biology — Quiz Results',
+        tab: 'Quiz results',
+        columns: ['Submitted At', 'Student Name', 'Email', 'Quiz', 'Score', 'Comments'],
+        rows: [
+          { id: 'seed_q1', origin: 'seed', values: { 'Submitted At': '2026-11-19 10:02', 'Student Name': 'Maya Singh', 'Email': 'maya.singh@school.edu', 'Quiz': 'Quiz 2', 'Score': '19/20', 'Comments': '' } },
+          { id: 'seed_q2', origin: 'seed', values: { 'Submitted At': '2026-11-19 10:05', 'Student Name': 'Chris Allen', 'Email': 'chris.allen@school.edu', 'Quiz': 'Quiz 2', 'Score': '15/20', 'Comments': 'Late submission' } },
+          { id: 'seed_q3', origin: 'seed', values: { 'Submitted At': '2026-11-19 10:11', 'Student Name': 'Owen Park', 'Email': 'owen.park@school.edu', 'Quiz': 'Quiz 2', 'Score': '17/20', 'Comments': '' } }
+        ]
+      }
+    };
+  }
+
+  var sheets = loadJSON(KEY_SHEETS, null);
+  if (!sheets || !sheets.intake || !sheets.quiz) sheets = seedSheets();
+  var audit = loadJSON(KEY_AUDIT, []);
+  if (!Array.isArray(audit)) audit = [];
+  var templates = loadJSON(KEY_TPLS, []);
+  if (!Array.isArray(templates)) templates = [];
+
+  function persistSheets() { saveJSON(KEY_SHEETS, sheets); }
+  function persistAudit() { saveJSON(KEY_AUDIT, audit); }
+  function persistTemplates() { saveJSON(KEY_TPLS, templates); }
+
+  /* ------------------------------------------------------------------ *
+   * Samples                                                            *
+   * ------------------------------------------------------------------ */
+  var SAMPLE_PASTE = [
+    'Full Name: Maria Chen',
+    'Email: maria.chen@brightpath.co',
+    'Phone: (415) 555-0142',
+    'Company: BrightPath Tutoring',
+    'Service: Website redesign',
+    'Budget: $2,500',
+    'Preferred Start: January 2027',
+    'Notes: Wants a booking form and a parent portal.',
+    '',
+    '---',
+    '',
+    'Full Name: James Okonkwo',
+    'Email: james.okonkwo@example.com',
+    'Phone: 510-555-0198',
+    'Company: Okonkwo Accounting',
+    'Service: Client intake automation',
+    'Budget: $1,200',
+    'Preferred Start: February 2027',
+    'Notes: Retypes PDF intake forms into Sheets',
+    'every Friday afternoon.',
+    '',
+    'Full Name: Priya Shah',
+    'Email: priya.shah[at]northstar.design',
+    'Phone:',
+    'Company: Northstar Design',
+    'Service: Brand questionnaire cleanup',
+    'Budget: $800',
+    'Preferred Start: TBD',
+    'Notes: Email address looks off in the original message.'
+  ].join('\n');
+
+  var SAMPLE_CSV = [
+    'Student Name,Email,Quiz,Score,Submitted At,Comments',
+    'Ava Martinez,ava.martinez@school.edu,Quiz 3,18/20,2026-12-02 09:14,',
+    'Liam O\'Brien,liam.obrien@school.edu,Quiz 3, 16 / 20 ,2026-12-02 09:16,"Asked to retake, was sick"',
+    'Noah Kim,noah.kim@school,Quiz 3,20/20,2026-12-02 09:21,',
+    'Sofia Rossi,sofia.rossi@school.edu,Quiz 3,,2026-12-02 09:30,Not graded yet',
+    'Ethan Brooks,ethan.brooks@school.edu,Quiz 3,ninteen,2026-12-02 09:33,'
+  ].join('\n');
+
+  var SAMPLE_JSON = JSON.stringify({
+    submissions: [
+      { student: { name: 'Grace Liu', email: 'grace.liu@school.edu' }, quiz: 'Quiz 3', score: '17/20', submitted_at: '2026-12-02 09:40' },
+      { student: { name: 'Daniel Cruz', email: 'daniel.cruz@school' }, quiz: 'Quiz 3', score: '', submitted_at: '2026-12-02 09:44' }
+    ]
+  }, null, 2);
+
+  // Simulated OCR output for the screen-capture path.
+  var SAMPLE_OCR = [
+    { label: 'Full Name', value: 'Jordan Hale', confidence: 0.97 },
+    { label: 'Email', value: 'jordan.hale@haledesign.com', confidence: 0.93 },
+    { label: 'Phone', value: '415-555-O198', confidence: 0.52 },
+    { label: 'Company', value: 'Hale Design Co.', confidence: 0.88 },
+    { label: 'Service', value: 'Client portal setup', confidence: 0.81 },
+    { label: 'Budget', value: '$1,8OO', confidence: 0.55 },
+    { label: 'Preferred Start', value: 'April 2027', confidence: 0.9 },
+    { label: 'Notes', value: '', confidence: 0.35 }
+  ];
+
+  /* ------------------------------------------------------------------ *
+   * Parsers (real)                                                     *
+   * ------------------------------------------------------------------ */
+  // Paste text: "Label: value" lines; submissions separated by blank lines or "---".
+  function parsePastedText(text) {
+    var lines = String(text || '').replace(/\r\n?/g, '\n').split('\n');
+    var blocks = [], current = [];
+    lines.forEach(function (line) {
+      var t = line.trim();
+      if (t === '' || /^[-=_*]{3,}$/.test(t)) {
+        if (current.length) { blocks.push(current); current = []; }
+      } else {
+        current.push(line);
+      }
+    });
+    if (current.length) blocks.push(current);
+
+    var records = [], skipped = 0;
+    blocks.forEach(function (block) {
+      var fields = {}, order = [], lastLabel = null;
+      block.forEach(function (line) {
+        var m = line.match(/^\s*([^:：\t]{1,60}?)\s*[:：]\s*(.*)$/);
+        if (!m && line.indexOf('\t') > 0) {
+          var parts = line.split('\t');
+          m = [line, parts[0], parts.slice(1).join(' ')];
+        }
+        if (m && m[1].trim()) {
+          var label = m[1].trim().replace(/^[-*•]\s*/, '');
+          var value = m[2].trim();
+          if (!(label in fields)) { fields[label] = { value: value, confidence: 1 }; order.push(label); }
+          else if (value) { fields[label].value = fields[label].value ? fields[label].value + '; ' + value : value; }
+          lastLabel = label;
+        } else if (lastLabel) {
+          // continuation line (e.g. a multi-line note)
+          fields[lastLabel].value = (fields[lastLabel].value ? fields[lastLabel].value + ' ' : '') + line.trim();
+        } else {
+          skipped++;
+        }
+      });
+      if (order.length) records.push({ id: uid('rec'), fields: fields });
+    });
+    return { records: records, skipped: skipped };
+  }
+
+  // CSV (handles quotes, escaped quotes, commas/newlines inside quotes, BOM, ; or tab delimiters)
+  function detectDelimiter(text) {
+    var firstLine = text.split(/\r?\n/)[0] || '';
+    var counts = { ',': (firstLine.match(/,/g) || []).length, ';': (firstLine.match(/;/g) || []).length, '\t': (firstLine.match(/\t/g) || []).length };
+    var best = ',', bestN = counts[','];
+    Object.keys(counts).forEach(function (d) { if (counts[d] > bestN) { best = d; bestN = counts[d]; } });
+    return best;
+  }
+  function parseCSV(text) {
+    text = String(text || '').replace(/^\uFEFF/, '');
+    var delim = detectDelimiter(text);
+    var rows = [], row = [], field = '', inQ = false;
+    for (var i = 0; i < text.length; i++) {
+      var c = text[i];
+      if (inQ) {
+        if (c === '"') {
+          if (text[i + 1] === '"') { field += '"'; i++; } else { inQ = false; }
+        } else { field += c; }
+      } else {
+        if (c === '"' && field === '') { inQ = true; }
+        else if (c === delim) { row.push(field); field = ''; }
+        else if (c === '\n' || c === '\r') {
+          if (c === '\r' && text[i + 1] === '\n') i++;
+          row.push(field); rows.push(row); row = []; field = '';
+        } else { field += c; }
+      }
+    }
+    if (field !== '' || row.length) { row.push(field); rows.push(row); }
+    return rows.filter(function (r) { return r.some(function (v) { return String(v).trim() !== ''; }); });
+  }
+  function uniqueHeaders(headers) {
+    var seen = {};
+    return headers.map(function (h, i) {
+      var name = String(h == null ? '' : h).trim() || ('Column ' + (i + 1));
+      if (seen[norm(name)]) { seen[norm(name)]++; name = name + ' (' + seen[norm(name)] + ')'; }
+      else { seen[norm(name)] = 1; }
+      return name;
+    });
+  }
+  function recordsFromTable(rows) {
+    if (!rows.length) return [];
+    var headers = uniqueHeaders(rows[0]);
+    return rows.slice(1).map(function (r) {
+      var fields = {};
+      headers.forEach(function (h, i) { fields[h] = { value: String(r[i] == null ? '' : r[i]).trim(), confidence: 1 }; });
+      return { id: uid('rec'), fields: fields };
+    });
+  }
+
+  // JSON: array of objects, object containing an array, single object, array of arrays (first row = headers)
+  function flattenObject(obj, prefix, out) {
+    out = out || {};
+    Object.keys(obj).forEach(function (k) {
+      var v = obj[k];
+      var key = prefix ? prefix + ' ' + k : k;
+      if (v && typeof v === 'object' && !Array.isArray(v)) flattenObject(v, key, out);
+      else out[key] = Array.isArray(v) ? v.map(function (x) { return typeof x === 'object' ? JSON.stringify(x) : String(x); }).join(', ') : (v == null ? '' : String(v));
+    });
+    return out;
+  }
+  function recordsFromJSON(data) {
+    if (Array.isArray(data)) {
+      if (data.length && Array.isArray(data[0])) return recordsFromTable(data);
+      return data.map(function (item) {
+        var flat = (item && typeof item === 'object') ? flattenObject(item) : { value: item == null ? '' : String(item) };
+        var fields = {};
+        Object.keys(flat).forEach(function (k) { fields[k] = { value: String(flat[k]).trim(), confidence: 1 }; });
+        return { id: uid('rec'), fields: fields };
+      });
+    }
+    if (data && typeof data === 'object') {
+      var keys = Object.keys(data);
+      for (var i = 0; i < keys.length; i++) {
+        if (Array.isArray(data[keys[i]])) return recordsFromJSON(data[keys[i]]);
+      }
+      return recordsFromJSON([data]);
+    }
+    throw new Error('JSON should be an object or an array of records.');
+  }
+
+  function detectedFields(records) {
+    var seen = {}, out = [];
+    records.forEach(function (r) {
+      Object.keys(r.fields).forEach(function (k) { if (!seen[k]) { seen[k] = true; out.push(k); } });
+    });
+    return out;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Validation / flags                                                 *
+   * ------------------------------------------------------------------ */
+  var LOW_CONF = 0.75;
+  function isEmailField(n) { return /e-?mail/i.test(n); }
+  function isScoreField(n) { return /score|grade|points|marks/i.test(n); }
+  function isPhoneField(n) { return /phone|mobile|cell|^tel/i.test(n); }
+  function isBudgetField(n) { return /budget|price|amount|cost/i.test(n); }
+  function validEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()); }
+  function validScore(v) { return /^\s*\d+(\.\d+)?\s*(%|\/\s*\d+(\.\d+)?)?\s*$/.test(v); }
+  function validPhone(v) { return !/[a-z]/i.test(v) && (v.replace(/\D/g, '').length >= 7); }
+  function validMoney(v) { return /^[^a-z]*\d[\d,]*(\.\d+)?[^a-z]*$/i.test(v) && !/[a-z]/i.test(v.replace(/usd|eur|gbp/ig, '')); }
+
+  function isTimestampColumn(n) { return /^(submitted|submitted at|timestamp|date submitted|received)$/i.test(String(n).trim()); }
+  function nowStamp(withTime) {
+    var d = new Date();
+    var date = d.toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });
+    if (!withTime) return date;
+    var t = d.toLocaleTimeString('en-GB', { timeZone: 'America/Los_Angeles', hour: '2-digit', minute: '2-digit' });
+    return date + ' ' + t;
+  }
+
+  // Returns {type: ''|'low'|'empty'|'bad', text: ''}. Counts toward the "low" tally if lowConf.
+  function isLongTextColumn(n) { return /notes|comments|comment|message|details|description/i.test(String(n)); }
+  function cellFlag(column, value, confidence) {
+    var v = String(value == null ? '' : value).trim();
+    var low = confidence != null && confidence < LOW_CONF;
+    var pct = Math.round(confidence * 100) + '%';
+    var lowTxt = 'Low confidence (' + pct + ')';
+    if (v === '') return { type: 'empty', text: low ? 'Empty\n' + lowTxt : 'Empty', lowConf: low };
+    var bad = '';
+    if (isEmailField(column) && !validEmail(v)) bad = 'Invalid email';
+    else if (isScoreField(column) && !validScore(v)) bad = 'Not a number';
+    else if (isPhoneField(column) && !validPhone(v)) bad = 'Check phone number';
+    else if (isBudgetField(column) && !validMoney(v)) bad = 'Check amount';
+    if (bad) return { type: 'bad', text: low ? bad + '\n' + lowTxt : bad, lowConf: low };
+    if (low) return { type: 'low', text: lowTxt, lowConf: true };
+    return { type: '', text: '' };
+  }
+
+  /* ------------------------------------------------------------------ *
+   * App state                                                          *
+   * ------------------------------------------------------------------ */
+  var state = {
+    step: 1,
+    maxStep: 1,
+    inputTab: 'paste',
+    source: null,          // 'paste' | 'csv' | 'json' | 'capture'
+    sourceLabel: '',
+    records: [],
+    detected: [],
+    destSheet: 'intake',
+    mapping: {},           // field -> column name | '__ignore__'
+    mapOrigin: {},         // field -> 'auto' | 'manual'
+    pending: [],           // review rows: {id, decision:'pending'|'approved'|'rejected', cells:{col:{value, confidence}}}
+    reviewBuilt: false,
+    captureThumb: null
+  };
+
+  var SOURCE_LABELS = { paste: 'Pasted text', csv: 'CSV upload', json: 'JSON upload', capture: 'Screen capture (OCR simulated)' };
+
+  /* ------------------------------------------------------------------ *
+   * Stepper                                                            *
+   * ------------------------------------------------------------------ */
+  function canGoTo(step) {
+    if (step === 1 || step === 4 || step === 5) return true;
+    if (step === 2) return state.records.length > 0;
+    if (step === 3) return state.records.length > 0 && mappedCount() > 0;
+    return false;
+  }
+  function goTo(step) {
+    if (!canGoTo(step)) return;
+    if (step === 3) buildPending();
+    state.step = step;
+    if (step > state.maxStep) state.maxStep = step;
+    renderAll();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function renderStepper() {
+    $all('.step').forEach(function (b) {
+      var s = Number(b.getAttribute('data-step'));
+      b.classList.toggle('active', s === state.step);
+      b.classList.toggle('done', s < state.step && canGoTo(s));
+      b.disabled = !canGoTo(s);
+      var num = $('.num', b);
+      num.textContent = (s < state.step && canGoTo(s)) ? '✓' : String(s);
+    });
+    $all('.step-line').forEach(function (l) {
+      l.classList.toggle('done', Number(l.getAttribute('data-line')) < state.step);
+    });
+    $all('[data-panel]').forEach(function (p) { p.hidden = Number(p.getAttribute('data-panel')) !== state.step; });
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Step 1: Input                                                      *
+   * ------------------------------------------------------------------ */
+  function setInputTab(tab) {
+    state.inputTab = tab;
+    $all('.tab').forEach(function (t) {
+      var on = t.getAttribute('data-tab') === tab;
+      t.classList.toggle('active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    ['paste', 'file', 'capture'].forEach(function (t) { $('#tab-' + t).hidden = t !== tab; });
+  }
+  function showMsg(el, type, text) {
+    if (!text) { el.innerHTML = ''; return; }
+    el.innerHTML = '<div class="msg ' + type + '">' + esc(text) + '</div>';
+  }
+
+  function setRecords(records, source, label) {
+    state.records = records;
+    state.source = source;
+    state.sourceLabel = label || SOURCE_LABELS[source] || source;
+    state.detected = detectedFields(records);
+    state.reviewBuilt = false;
+    state.pending = [];
+    // guess destination sheet
+    var joined = state.detected.map(norm).join(' ');
+    state.destSheet = /(student|quiz|score|grade)/.test(joined) ? 'quiz' : 'intake';
+    autoMatch(true);
+  }
+
+  function handlePaste(silent) {
+    var text = $('#pasteArea').value;
+    if (!text.trim()) {
+      if (state.source === 'paste') { state.records = []; state.detected = []; }
+      renderInputPreview();
+      return;
+    }
+    var res = parsePastedText(text);
+    if (!res.records.length) {
+      state.records = []; state.detected = [];
+      showMsg($('#inputMsg'), 'err', 'No "Label: value" lines found. Each line should look like "Name: Jane Doe".');
+    } else {
+      showMsg($('#inputMsg'), '', '');
+      setRecords(res.records, 'paste');
+      if (res.skipped && !silent) showMsg($('#inputMsg'), 'warn', res.skipped + ' line(s) without a "Label:" were skipped.');
+    }
+    renderInputPreview();
+  }
+
+  function handleFileText(text, filename) {
+    var name = (filename || '').toLowerCase();
+    var trimmed = text.replace(/^\uFEFF/, '').trim();
+    var isJSON = /\.json$/.test(name) || (!/\.csv$/.test(name) && (trimmed[0] === '{' || trimmed[0] === '['));
+    try {
+      var records;
+      if (isJSON) {
+        records = recordsFromJSON(JSON.parse(trimmed));
+        if (!records.length) throw new Error('The JSON file has no records.');
+        setRecords(records, 'json', 'JSON upload' + (filename ? ' · ' + filename : ''));
+      } else {
+        var rows = parseCSV(text);
+        if (rows.length < 2) throw new Error('The CSV needs a header row and at least one data row.');
+        records = recordsFromTable(rows);
+        setRecords(records, 'csv', 'CSV upload' + (filename ? ' · ' + filename : ''));
+      }
+      showMsg($('#inputMsg'), '', '');
+    } catch (e) {
+      state.records = []; state.detected = [];
+      showMsg($('#inputMsg'), 'err', 'Could not read that file: ' + (e && e.message ? e.message : 'unknown error'));
+    }
+    renderInputPreview();
+  }
+
+  function readFile(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () { handleFileText(String(reader.result || ''), file.name); };
+    reader.onerror = function () { showMsg($('#inputMsg'), 'err', 'Could not read that file.'); };
+    reader.readAsText(file);
+  }
+
+  // Draw a realistic "emailed intake form" sample screenshot on a canvas (2x for sharpness).
+  function drawSampleScreenshot() {
+    var c = document.createElement('canvas');
+    var W = 900, H = 640, S = 2;
+    c.width = W * S; c.height = H * S;
+    var x = c.getContext('2d');
+    x.scale(S, S);
+    x.fillStyle = '#eef1f6'; x.fillRect(0, 0, W, H);
+    // email header
+    x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, 118);
+    x.fillStyle = '#e2e8f0'; x.fillRect(0, 117, W, 1);
+    x.fillStyle = '#0f172a'; x.font = 'bold 30px system-ui, sans-serif'; x.fillText('New client intake — Jordan Hale', 36, 52);
+    x.fillStyle = '#475569'; x.font = '21px system-ui, sans-serif'; x.fillText('From: jordan.hale@haledesign.com    To: hello@yourstudio.com', 36, 90);
+    // form body: label / value rows
+    var y = 150;
+    SAMPLE_OCR.forEach(function (f, i) {
+      if (i % 2 === 0) { x.fillStyle = '#ffffff'; roundRect(x, 24, y - 8, W - 48, 58, 10); x.fill(); }
+      x.fillStyle = '#475569'; x.font = '600 24px system-ui, sans-serif'; x.fillText(f.label, 44, y + 30);
+      x.fillStyle = f.value ? '#0f172a' : '#94a3b8'; x.font = '26px system-ui, sans-serif';
+      x.fillText(f.value || '—', 330, y + 30);
+      y += 60;
+    });
+    return c.toDataURL('image/png');
+  }
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function applySimulatedOCR(thumbUrl, how) {
+    state.captureThumb = thumbUrl;
+    var box = $('#thumbBox');
+    box.innerHTML = '<img alt="Captured screenshot" src="' + thumbUrl + '">';
+    $('#ocrTag').hidden = false;
+    var fields = {};
+    SAMPLE_OCR.forEach(function (f) { fields[f.label] = { value: f.value, confidence: f.confidence }; });
+    setRecords([{ id: uid('rec'), fields: fields }], 'capture');
+    renderOCRFields();
+    showMsg($('#captureMsg'), 'info', (how === 'capture'
+      ? 'Captured one frame from your screen. '
+      : 'Using the sample screenshot. ') + 'OCR is simulated in this demo: the extracted record on the right is sample data, not read from the image.');
+    renderInputPreview();
+  }
+
+  function renderOCRFields() {
+    var el = $('#ocrFields');
+    if (state.source !== 'capture' || !state.records.length) {
+      el.innerHTML = '<div class="empty-state">Extracted fields will appear here after a capture.</div>';
+      return;
+    }
+    var rec = state.records[0];
+    var html = '<div class="table-scroll"><table class="data"><thead><tr><th>Field</th><th>Value</th><th>Confidence</th></tr></thead><tbody>';
+    Object.keys(rec.fields).forEach(function (k) {
+      var f = rec.fields[k];
+      var low = f.confidence < LOW_CONF;
+      html += '<tr><td><b>' + esc(k) + '</b></td><td>' + (f.value ? esc(f.value) : '<span class="muted">(empty)</span>') + '</td>' +
+        '<td><span class="tag ' + (low ? 'ignored' : 'auto') + '"' + (low ? ' style="background:#fef9c3;color:#a16207"' : '') + '>' + Math.round(f.confidence * 100) + '%</span></td></tr>';
+    });
+    html += '</tbody></table></div>';
+    el.innerHTML = html;
+  }
+
+  async function captureScreen() {
+    if (!navigator.mediaDevices || typeof navigator.mediaDevices.getDisplayMedia !== 'function') {
+      showMsg($('#captureMsg'), 'warn', 'Screen capture is not supported in this browser. Try "Use sample screenshot" instead.');
+      return;
+    }
+    var stream = null;
+    showMsg($('#captureMsg'), 'info', 'Choose a tab, window, or screen in the browser prompt. If it is cancelled or blocked, use "Use sample screenshot".');
+    try {
+      stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+      var video = document.createElement('video');
+      video.muted = true; video.playsInline = true;
+      video.srcObject = stream;
+      await video.play();
+      await new Promise(function (resolve) {
+        if (video.videoWidth > 0 && video.readyState >= 2) return resolve();
+        var done = false;
+        var finish = function () { if (!done) { done = true; resolve(); } };
+        video.onloadeddata = finish;
+        setTimeout(finish, 1500);
+      });
+      await new Promise(function (r) { setTimeout(r, 120); });
+      var w = video.videoWidth || 1280, h = video.videoHeight || 720;
+      var canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(video, 0, 0, w, h);
+      var url = canvas.toDataURL('image/png');
+      video.pause(); video.srcObject = null;
+      applySimulatedOCR(url, 'capture');
+    } catch (e) {
+      var name = e && e.name ? e.name : '';
+      var msg = (name === 'NotAllowedError' || name === 'AbortError')
+        ? 'Screen capture was cancelled or not allowed. You can use "Use sample screenshot" instead.'
+        : 'Could not capture the screen' + (name ? ' (' + name + ')' : '') + '. You can use "Use sample screenshot" instead.';
+      showMsg($('#captureMsg'), 'warn', msg);
+    } finally {
+      if (stream) { try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e2) { /* ignore */ } }
+    }
+  }
+
+  function renderInputPreview() {
+    var prev = $('#inputPreview');
+    var n = state.records.length;
+    $('#btnToMap').disabled = n === 0;
+    $('#inputSourceHint').textContent = n ? 'Source: ' + state.sourceLabel : '';
+    // capture tab has its own extracted-fields view
+    if (!n || (state.inputTab === 'capture' && state.source === 'capture')) { prev.hidden = true; $('#otherSourceNote').hidden = true; return; }
+    var tabSources = { paste: ['paste'], file: ['csv', 'json'], capture: ['capture'] };
+    var fromOtherTab = tabSources[state.inputTab].indexOf(state.source) < 0;
+    $('#otherSourceNote').hidden = !fromOtherTab;
+    if (fromOtherTab) {
+      var tabName = { paste: 'Paste text', file: 'Upload CSV / JSON', capture: 'Screen capture' };
+      var srcTab = state.source === 'paste' ? 'Paste text' : state.source === 'capture' ? 'Screen capture' : 'Upload CSV / JSON';
+      $('#otherSourceNote').textContent = 'The data below came from the "' + srcTab + '" tab. Loading something in "' + tabName[state.inputTab] + '" will replace it.';
+    }
+    prev.hidden = false;
+    var fields = state.detected;
+    $('#previewCount').textContent = n + (n === 1 ? ' submission' : ' submissions') + ' · ' + fields.length + ' fields · ' + state.sourceLabel;
+    var html = '<thead><tr><th>#</th>' + fields.map(function (f) { return '<th>' + esc(f) + '</th>'; }).join('') + '</tr></thead><tbody>';
+    state.records.forEach(function (r, i) {
+      html += '<tr><td class="muted">' + (i + 1) + '</td>' + fields.map(function (f) {
+        var cell = r.fields[f];
+        if (!cell || cell.value === '') return '<td class="muted">—</td>';
+        var low = cell.confidence < LOW_CONF;
+        return '<td' + (low ? ' style="background:#fef9c3"' : '') + '>' + esc(cell.value) + '</td>';
+      }).join('') + '</tr>';
+    });
+    html += '</tbody>';
+    $('#previewTable').innerHTML = html;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Step 2: Mapping                                                    *
+   * ------------------------------------------------------------------ */
+  var SYNONYMS = [
+    ['fullname', 'name', 'clientname', 'yourname', 'contactname'],
+    ['studentname', 'student', 'pupil'],
+    ['email', 'emailaddress', 'mail', 'contactemail'],
+    ['phone', 'phonenumber', 'telephone', 'mobile', 'tel', 'cell'],
+    ['company', 'organization', 'organisation', 'business', 'companyname'],
+    ['service', 'serviceneeded', 'project', 'projecttype', 'request'],
+    ['budget', 'price', 'amount'],
+    ['preferredstart', 'startdate', 'start'],
+    ['notes', 'comments', 'comment', 'message', 'additionalnotes', 'details'],
+    ['submittedat', 'submitted', 'timestamp', 'date', 'submissiondate'],
+    ['quiz', 'quizname', 'assignment', 'test']
+  ];
+  function synonymGroup(n) {
+    for (var i = 0; i < SYNONYMS.length; i++) if (SYNONYMS[i].indexOf(n) >= 0) return i;
+    return -1;
+  }
+  function findColumnFor(field, columns, used) {
+    var fn = norm(field);
+    var i;
+    for (i = 0; i < columns.length; i++) if (!used[columns[i]] && norm(columns[i]) === fn) return columns[i];
+    // last segment of flattened JSON keys, e.g. "student name"
+    var segs = String(field).split(/[.\s_]+/);
+    var tail = norm(segs[segs.length - 1]);
+    for (i = 0; i < columns.length; i++) if (!used[columns[i]] && tail && norm(columns[i]) === tail) return columns[i];
+    var g = synonymGroup(fn);
+    if (g < 0 && segs.length > 1) g = synonymGroup(norm(segs.slice(-2).join('')));
+    if (g >= 0) {
+      for (i = 0; i < columns.length; i++) if (!used[columns[i]] && synonymGroup(norm(columns[i])) === g) return columns[i];
+    }
+    return null;
+  }
+  function autoMatch(reset) {
+    var cols = sheets[state.destSheet].columns;
+    if (reset) { state.mapping = {}; state.mapOrigin = {}; }
+    var used = {};
+    state.detected.forEach(function (f) {
+      var m = state.mapping[f];
+      if (m && m !== '__ignore__') used[m] = true;
+    });
+    state.detected.forEach(function (f) {
+      if (!reset && state.mapping[f] !== undefined && state.mapOrigin[f] === 'manual') return;
+      var col = findColumnFor(f, cols, used);
+      if (col) { state.mapping[f] = col; used[col] = true; }
+      else { state.mapping[f] = '__new__:' + f; }
+      state.mapOrigin[f] = 'auto';
+    });
+  }
+  function mappedCount() {
+    return state.detected.filter(function (f) { return state.mapping[f] && state.mapping[f] !== '__ignore__'; }).length;
+  }
+  function targetColumnName(field) {
+    var m = state.mapping[field];
+    if (!m || m === '__ignore__') return null;
+    if (m.indexOf('__new__:') === 0) return m.slice(8);
+    return m;
+  }
+
+  function renderMapping() {
+    var sel = $('#destSheet');
+    sel.innerHTML = Object.keys(sheets).map(function (id) {
+      return '<option value="' + id + '"' + (id === state.destSheet ? ' selected' : '') + '>' + esc(sheets[id].title) + '</option>';
+    }).join('');
+
+    var tplSel = $('#tplSelect');
+    var prev = tplSel.value;
+    tplSel.innerHTML = '<option value="">— none —</option>' + templates.map(function (t) {
+      return '<option value="' + esc(t.id) + '">' + esc(t.name) + '</option>';
+    }).join('');
+    if (templates.some(function (t) { return t.id === prev; })) tplSel.value = prev;
+
+    var cols = sheets[state.destSheet].columns;
+    var usedTargets = {};
+    state.detected.forEach(function (f) { var t = targetColumnName(f); if (t) usedTargets[t] = (usedTargets[t] || 0) + 1; });
+
+    var html = '<div class="map-head"><div>Detected field</div><div></div><div>Sheet column</div><div>Status</div></div>';
+    state.detected.forEach(function (f, idx) {
+      var sample = '';
+      for (var i = 0; i < state.records.length; i++) {
+        var c = state.records[i].fields[f];
+        if (c && c.value) { sample = c.value; break; }
+      }
+      var m = state.mapping[f] === undefined ? '__ignore__' : state.mapping[f];
+      var opts = '<option value="__ignore__"' + (m === '__ignore__' ? ' selected' : '') + '>— Ignore this field —</option>';
+      cols.forEach(function (col) {
+        opts += '<option value="' + esc(col) + '"' + (m === col ? ' selected' : '') + '>' + esc(col) + '</option>';
+      });
+      var newVal = '__new__:' + f;
+      var exists = cols.some(function (c) { return norm(c) === norm(f); });
+      if (!exists) opts += '<option value="' + esc(newVal) + '"' + (m === newVal ? ' selected' : '') + '>＋ Add new column "' + esc(f) + '"</option>';
+
+      var tag, tagClass;
+      var target = targetColumnName(f);
+      if (m === '__ignore__') { tag = 'Ignored'; tagClass = 'ignored'; }
+      else if (m.indexOf('__new__:') === 0) { tag = 'New column'; tagClass = 'new'; }
+      else if (state.mapOrigin[f] === 'manual') { tag = 'Chosen'; tagClass = 'manual'; }
+      else { tag = 'Auto-matched'; tagClass = 'auto'; }
+      if (target && usedTargets[target] > 1) { tag = 'Duplicate!'; tagClass = 'ignored'; }
+
+      html += '<div class="map-row" data-field="' + esc(f) + '">' +
+        '<div class="map-field">' + esc(f) + '<small>' + (sample ? 'e.g. ' + esc(sample) : '(all empty)') + '</small></div>' +
+        '<div class="arrow">→</div>' +
+        '<div class="map-target"><select data-map-index="' + idx + '" class="' + (m === '__ignore__' ? 'ignored' : '') + '" aria-label="Sheet column for ' + esc(f) + '">' + opts + '</select></div>' +
+        '<div class="map-tag"><span class="tag ' + tagClass + '">' + tag + '</span></div>' +
+        '</div>';
+    });
+    $('#mapList').innerHTML = html;
+
+    var ignored = state.detected.filter(function (f) { return state.mapping[f] === '__ignore__'; }).length;
+    var newCols = state.detected.filter(function (f) { return String(state.mapping[f]).indexOf('__new__:') === 0; }).length;
+    $('#mapNote').textContent = state.detected.length + ' detected field(s) from ' + state.sourceLabel + ' · ' + mappedCount() + ' mapped · ' + ignored + ' ignored' +
+      (newCols ? ' · ' + newCols + ' new column(s) will be added to the sheet on append' : '') + '.';
+    $('#btnToReview').disabled = mappedCount() === 0;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Step 3: Review & Approve                                           *
+   * ------------------------------------------------------------------ */
+  function buildPending() {
+    if (state.reviewBuilt) return;
+    var cols = sheets[state.destSheet].columns.slice();
+    state.detected.forEach(function (f) {
+      var t = targetColumnName(f);
+      if (t && !cols.some(function (c) { return c === t; })) cols.push(t);
+    });
+    state.pendingColumns = cols;
+    state.pending = state.records.map(function (r) {
+      var cells = {};
+      cols.forEach(function (c) { cells[c] = { value: '', confidence: 1, mapped: false }; });
+      state.detected.forEach(function (f) {
+        var t = targetColumnName(f);
+        if (!t) return;
+        var src = r.fields[f];
+        if (!src) return;
+        if (cells[t].mapped && cells[t].value) return; // first mapped field wins
+        cells[t] = { value: src.value, confidence: src.confidence, mapped: true };
+      });
+      // Timestamp-style columns that no field feeds: fill with the current date (editable).
+      cols.forEach(function (c) {
+        if (!cells[c].mapped && isTimestampColumn(c)) {
+          cells[c] = { value: nowStamp(/at|time/i.test(c)), confidence: 1, mapped: true, auto: true };
+        }
+      });
+      return { id: uid('pend'), decision: 'pending', cells: cells };
+    });
+    state.reviewBuilt = true;
+  }
+
+  // Review shows only columns that some detected field is mapped to (plus auto-filled timestamps).
+  function visibleReviewColumns() {
+    var cols = state.pendingColumns || [];
+    var vis = cols.filter(function (col) {
+      return state.pending.some(function (row) { var c = row.cells[col]; return c && (c.mapped || String(c.value || '') !== ''); });
+    });
+    return vis.length ? vis : cols;
+  }
+
+  function reviewCounts() {
+    var a = 0, r = 0, p = 0, flags = { low: 0, empty: 0, bad: 0 };
+    state.pending.forEach(function (row) {
+      if (row.decision === 'approved') a++; else if (row.decision === 'rejected') r++; else p++;
+      visibleReviewColumns().forEach(function (col) {
+        var c = row.cells[col];
+        if (!c.mapped) return;
+        var f = cellFlag(col, c.value, c.confidence);
+        if (f.type) flags[f.type]++;
+        if (f.lowConf && f.type !== 'low') flags.low++;
+      });
+    });
+    return { approved: a, rejected: r, pending: p, flags: flags };
+  }
+
+  function renderReview() {
+    var cols = visibleReviewColumns();
+    var html = '';
+    state.pending.forEach(function (row, i) {
+      var status = row.decision === 'approved' ? '✓ Approved — will be appended' : row.decision === 'rejected' ? '✕ Rejected — will not be appended' : 'Not decided yet';
+      html += '<div class="review-card ' + row.decision + '" data-row="' + i + '">' +
+        '<div class="review-card-head"><span class="rownum">Submission ' + (i + 1) + '</span>' +
+        '<div class="seg" role="group" aria-label="Decision for submission ' + (i + 1) + '">' +
+        '<button type="button" data-decide="approved" data-row="' + i + '" class="' + (row.decision === 'approved' ? 'on-approve' : '') + '" aria-pressed="' + (row.decision === 'approved') + '">✓ Approve</button>' +
+        '<button type="button" data-decide="rejected" data-row="' + i + '" class="' + (row.decision === 'rejected' ? 'on-reject' : '') + '" aria-pressed="' + (row.decision === 'rejected') + '">✕ Reject</button>' +
+        '</div><span class="dec-label">' + status + '</span></div>' +
+        '<div class="review-grid">';
+      cols.forEach(function (col) {
+        var c = row.cells[col];
+        var f = c.mapped ? cellFlag(col, c.value, c.confidence) : { type: '', text: '' };
+        var wide = isLongTextColumn(col);
+        html += '<div class="rf' + (wide ? ' wide' : '') + '"><label class="rf-label">' + esc(col) + '</label>' +
+          '<div class="cell ' + f.type + '">' +
+          '<textarea rows="1" data-row="' + i + '" data-col="' + esc(col) + '" aria-label="' + esc(col) + ' for submission ' + (i + 1) + '">' + esc(c.value) + '</textarea>' +
+          '<span class="flag">' + esc(f.text) + '</span>' +
+          (c.auto ? '<span class="src-note">added automatically</span>' : '') + '</div></div>';
+      });
+      html += '</div></div>';
+    });
+    if (!state.pending.length) html = '<div class="empty-state">No pending rows.</div>';
+    $('#reviewTable').innerHTML = html;
+    updateReviewSummary();
+  }
+
+  function updateReviewSummary() {
+    var c = reviewCounts();
+    $('#reviewMeta').innerHTML = 'Source: <span class="src-chip">' + esc(state.sourceLabel) + '</span> → destination: <span class="src-chip">' + esc(sheets[state.destSheet].title) + '</span>';
+    $('#reviewSummary').innerHTML =
+      '<span class="stat"><b>' + c.approved + '</b> approved</span>' +
+      '<span class="stat"><b>' + c.rejected + '</b> rejected</span>' +
+      '<span class="stat"><b>' + c.pending + '</b> not decided</span>' +
+      '<span class="stat">Flagged cells: <b>' + c.flags.bad + '</b> invalid · <b>' + c.flags.empty + '</b> empty · <b>' + c.flags.low + '</b> low confidence</span>';
+    var btn = $('#btnAppend');
+    btn.disabled = c.approved === 0;
+    btn.textContent = 'Approve ' + c.approved + (c.approved === 1 ? ' row' : ' rows') + ' & append';
+    $('#approveHint').textContent = c.approved === 0 ? 'Mark at least one row as Approve to continue.' : 'Only approved rows will be added.';
+  }
+
+  // Re-evaluate a single cell's flag after editing, without re-rendering (keeps focus).
+  function refreshCellFlag(input) {
+    var i = Number(input.getAttribute('data-row'));
+    var col = input.getAttribute('data-col');
+    var c = state.pending[i].cells[col];
+    var wrap = input.parentNode;
+    var f = c.mapped ? cellFlag(col, c.value, c.confidence) : { type: '', text: '' };
+    wrap.className = 'cell ' + f.type;
+    $('.flag', wrap).textContent = f.text;
+  }
+
+  function appendApproved() {
+    var approved = state.pending.filter(function (r) { return r.decision === 'approved'; });
+    if (!approved.length) return;
+    var sheet = sheets[state.destSheet];
+    // add new columns if needed
+    state.pendingColumns.forEach(function (c) { if (sheet.columns.indexOf(c) < 0) sheet.columns.push(c); });
+    var batchId = uid('batch');
+    var startRow = sheet.rows.length + 2; // +1 for header row, +1 for 1-indexing
+    approved.forEach(function (r) {
+      var values = {};
+      sheet.columns.forEach(function (c) { values[c] = r.cells[c] ? r.cells[c].value : ''; });
+      sheet.rows.push({ id: uid('row'), origin: 'append', batchId: batchId, values: values });
+    });
+    var rejected = state.pending.filter(function (r) { return r.decision === 'rejected'; }).length;
+    audit.unshift({
+      id: uid('audit'), batchId: batchId, timestamp: new Date().toISOString(), sheetId: sheet.id,
+      rowsAdded: approved.length, rejected: rejected, source: state.sourceLabel,
+      startRow: startRow, endRow: startRow + approved.length - 1, undone: false
+    });
+    persistSheets(); persistAudit();
+    state.viewSheet = sheet.id;
+    // reset working data for next batch
+    resetWorking();
+    state.step = 4;
+    renderAll();
+    toast('✓ ' + approved.length + (approved.length === 1 ? ' row' : ' rows') + ' appended to "' + sheet.title + '" (simulated)');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function resetWorking() {
+    state.records = []; state.detected = []; state.pending = []; state.reviewBuilt = false;
+    state.mapping = {}; state.mapOrigin = {}; state.source = null; state.sourceLabel = '';
+    state.maxStep = 1;
+    $('#pasteArea').value = '';
+    $('#fileInput').value = '';
+    state.captureThumb = null;
+    $('#thumbBox').innerHTML = '<div class="thumb-empty">No screenshot yet.<br>Capture your screen or use the sample.</div>';
+    $('#ocrTag').hidden = true;
+    showMsg($('#captureMsg'), '', '');
+    showMsg($('#inputMsg'), '', '');
+    renderOCRFields();
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Step 4: Sheet + audit                                              *
+   * ------------------------------------------------------------------ */
+  function renderSheet() {
+    var viewSel = $('#sheetView');
+    if (!state.viewSheet || !sheets[state.viewSheet]) state.viewSheet = state.destSheet || 'intake';
+    viewSel.innerHTML = Object.keys(sheets).map(function (id) {
+      return '<option value="' + id + '"' + (id === state.viewSheet ? ' selected' : '') + '>' + esc(sheets[id].title) + '</option>';
+    }).join('');
+    var sheet = sheets[state.viewSheet];
+    $('#gsTitle').textContent = sheet.title;
+    $('#gsTabName').textContent = sheet.tab;
+
+    var cols = sheet.columns;
+    var html = '<thead><tr><th class="rn"></th>' + cols.map(function (c, i) { return '<th>' + colLetter(i) + '</th>'; }).join('') + '</tr></thead><tbody>';
+    html += '<tr class="hdr"><td class="rn">1</td>' + cols.map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>';
+    sheet.rows.forEach(function (r, i) {
+      var isNew = r.origin === 'append';
+      html += '<tr class="' + (isNew ? 'new' : '') + '"' + (isNew ? ' title="Added by Approve & Append"' : '') + '><td class="rn">' + (i + 2) + '</td>' +
+        cols.map(function (c) { return '<td>' + esc(r.values[c] || '') + '</td>'; }).join('') + '</tr>';
+    });
+    // a few empty grid rows for spreadsheet feel
+    for (var e = 0; e < 4; e++) {
+      html += '<tr><td class="rn">' + (sheet.rows.length + 2 + e) + '</td>' + cols.map(function () { return '<td></td>'; }).join('') + '</tr>';
+    }
+    html += '</tbody>';
+    $('#sheetTable').innerHTML = html;
+
+    var list = $('#auditList');
+    list.innerHTML = audit.map(function (a) {
+      var rowsTxt = a.rowsAdded === 1 ? 'row ' + a.startRow : 'rows ' + a.startRow + '–' + a.endRow;
+      return '<li class="' + (a.undone ? 'undone' : '') + '">' +
+        '<div class="a-time">' + esc(fmtTime(a.timestamp)) + (a.undone ? ' · <b>undone</b>' : '') + '</div>' +
+        '<div class="a-main">Added ' + a.rowsAdded + (a.rowsAdded === 1 ? ' row' : ' rows') + ' (' + rowsTxt + ')</div>' +
+        '<div class="a-sub">Source: ' + esc(a.source) + '<br>Sheet: ' + esc(sheets[a.sheetId] ? sheets[a.sheetId].title : a.sheetId) +
+        (a.rejected ? ' · ' + a.rejected + ' rejected in review' : '') + '</div></li>';
+    }).join('');
+    $('#auditEmpty').hidden = audit.length > 0;
+    var undoable = audit.some(function (a) { return !a.undone; });
+    $('#btnUndo').disabled = !undoable;
+  }
+
+  function undoLastAppend() {
+    var entry = null;
+    for (var i = 0; i < audit.length; i++) { if (!audit[i].undone) { entry = audit[i]; break; } }
+    if (!entry) return;
+    var sheet = sheets[entry.sheetId];
+    if (sheet) sheet.rows = sheet.rows.filter(function (r) { return r.batchId !== entry.batchId; });
+    entry.undone = true;
+    entry.undoneAt = new Date().toISOString();
+    state.viewSheet = entry.sheetId;
+    persistSheets(); persistAudit();
+    renderSheet();
+    renderPilotCta();
+    cciOnDataChange();
+    toast('↶ Undid last append — removed ' + entry.rowsAdded + (entry.rowsAdded === 1 ? ' row' : ' rows'));
+  }
+
+  function resetDemoData() {
+    sheets = seedSheets();
+    audit = [];
+    persistSheets(); persistAudit();
+    resetWorking();
+    state.step = 1;
+    renderAll();
+    renderPilotCta();
+    cci = cciDefaults();
+    cciMoves = {};
+    cciSyncEpisodes(false);
+    $('#cciPassLine').value = cci.passing;
+    $('#cciBandWidth').value = cci.band;
+    cciOnDataChange();
+    toast('Demo reset. Sheets are back to their sample rows; saved templates were kept.');
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Render                                                             *
+   * ------------------------------------------------------------------ */
+  function renderAll() {
+    renderStepper();
+    setInputTab(state.inputTab);
+    renderInputPreview();
+    if (state.step === 2) renderMapping();
+    if (state.step === 3) renderReview();
+    renderSheet();
+    renderPilotCta();
+    cciOnDataChange();
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Events                                                             *
+   * ------------------------------------------------------------------ */
+  document.addEventListener('click', function (ev) {
+    var t = ev.target.closest('button');
+    if (!t) return;
+    if (t.hasAttribute('data-step')) { goTo(Number(t.getAttribute('data-step'))); return; }
+    if (t.hasAttribute('data-goto')) { goTo(Number(t.getAttribute('data-goto'))); return; }
+    if (t.classList.contains('tab')) { setInputTab(t.getAttribute('data-tab')); renderInputPreview(); return; }
+    if (t.hasAttribute('data-decide')) {
+      var i = Number(t.getAttribute('data-row'));
+      var d = t.getAttribute('data-decide');
+      var row = state.pending[i];
+      row.decision = row.decision === d ? 'pending' : d;
+      var tr = t.closest('.review-card');
+      tr.className = 'review-card ' + row.decision;
+      var dl = $('.dec-label', tr);
+      if (dl) dl.textContent = row.decision === 'approved' ? '✓ Approved — will be appended' : row.decision === 'rejected' ? '✕ Rejected — will not be appended' : 'Not decided yet';
+      $all('[data-decide]', tr).forEach(function (b) {
+        var bd = b.getAttribute('data-decide');
+        b.classList.toggle('on-approve', bd === 'approved' && row.decision === 'approved');
+        b.classList.toggle('on-reject', bd === 'rejected' && row.decision === 'rejected');
+        b.setAttribute('aria-pressed', String(bd === row.decision));
+      });
+      updateReviewSummary();
+      return;
+    }
+  });
+
+  // Paste tab
+  var pasteTimer = null;
+  $('#pasteArea').addEventListener('input', function () {
+    clearTimeout(pasteTimer);
+    pasteTimer = setTimeout(function () { handlePaste(true); }, 200);
+  });
+  $('#btnPasteSample').addEventListener('click', function () {
+    $('#pasteArea').value = SAMPLE_PASTE;
+    handlePaste(false);
+    toast('Loaded 3 sample client-intake emails');
+  });
+  $('#btnPasteClear').addEventListener('click', function () {
+    $('#pasteArea').value = '';
+    if (state.source === 'paste') { state.records = []; state.detected = []; }
+    showMsg($('#inputMsg'), '', '');
+    renderInputPreview();
+  });
+
+  // File tab
+  $('#btnChooseFile').addEventListener('click', function () { $('#fileInput').click(); });
+  $('#fileInput').addEventListener('change', function (e) { readFile(e.target.files && e.target.files[0]); });
+  $('#btnFileSample').addEventListener('click', function () {
+    handleFileText(SAMPLE_CSV, 'quiz-3-results.csv');
+    toast('Loaded sample quiz results CSV');
+  });
+  var dz = $('#dropzone');
+  ['dragenter', 'dragover'].forEach(function (evn) {
+    dz.addEventListener(evn, function (e) { e.preventDefault(); e.stopPropagation(); dz.classList.add('over'); });
+  });
+  ['dragleave', 'drop'].forEach(function (evn) {
+    dz.addEventListener(evn, function (e) { e.preventDefault(); e.stopPropagation(); if (evn === 'dragleave' && dz.contains(e.relatedTarget)) return; dz.classList.remove('over'); });
+  });
+  dz.addEventListener('drop', function (e) {
+    var files = e.dataTransfer && e.dataTransfer.files;
+    if (files && files.length) readFile(files[0]);
+  });
+  // prevent the browser from opening dropped files anywhere else on the page
+  ['dragover', 'drop'].forEach(function (evn) {
+    window.addEventListener(evn, function (e) { if (!dz.contains(e.target)) e.preventDefault(); });
+  });
+
+  // Capture tab
+  $('#btnCapture').addEventListener('click', function () { captureScreen(); });
+  $('#btnCaptureSample').addEventListener('click', function () {
+    applySimulatedOCR(drawSampleScreenshot(), 'sample');
+  });
+
+  $('#btnToMap').addEventListener('click', function () {
+    if (state.inputTab === 'paste' && $('#pasteArea').value.trim() && state.source !== 'paste') handlePaste(false);
+    if (!state.records.length) return;
+    state.reviewBuilt = false;
+    goTo(2);
+  });
+
+  // Mapping
+  $('#destSheet').addEventListener('change', function (e) {
+    state.destSheet = e.target.value;
+    autoMatch(true);
+    state.reviewBuilt = false;
+    renderMapping();
+  });
+  $('#btnAutoMatch').addEventListener('click', function () {
+    autoMatch(true);
+    state.reviewBuilt = false;
+    renderMapping();
+    toast('Fields auto-matched by name');
+  });
+  $('#mapList').addEventListener('change', function (e) {
+    var sel = e.target;
+    if (!sel.hasAttribute('data-map-index')) return;
+    var f = state.detected[Number(sel.getAttribute('data-map-index'))];
+    state.mapping[f] = sel.value;
+    state.mapOrigin[f] = 'manual';
+    state.reviewBuilt = false;
+    renderMapping();
+  });
+  $('#btnTplSave').addEventListener('click', function () {
+    var name = $('#tplName').value.trim();
+    if (!name) { toast('Give the template a name first.'); $('#tplName').focus(); return; }
+    var existing = templates.filter(function (t) { return norm(t.name) === norm(name); })[0];
+    var tpl = existing || { id: uid('tpl') };
+    tpl.name = name;
+    tpl.sheetId = state.destSheet;
+    tpl.mapping = clone(state.mapping);
+    tpl.savedAt = new Date().toISOString();
+    if (!existing) templates.unshift(tpl);
+    persistTemplates();
+    renderMapping();
+    $('#tplSelect').value = tpl.id;
+    $('#tplName').value = '';
+    toast((existing ? 'Updated' : 'Saved') + ' template "' + name + '"');
+  });
+  $('#btnTplLoad').addEventListener('click', function () {
+    var id = $('#tplSelect').value;
+    var tpl = templates.filter(function (t) { return t.id === id; })[0];
+    if (!tpl) { toast('Choose a saved template to load.'); return; }
+    if (sheets[tpl.sheetId]) state.destSheet = tpl.sheetId;
+    var cols = sheets[state.destSheet].columns;
+    var applied = 0;
+    state.detected.forEach(function (f) {
+      // match template field by exact or normalized name
+      var key = Object.keys(tpl.mapping).filter(function (k) { return k === f || norm(k) === norm(f); })[0];
+      if (key === undefined) return;
+      var target = tpl.mapping[key];
+      if (target === '__ignore__' || String(target).indexOf('__new__:') === 0 || cols.indexOf(target) >= 0) {
+        state.mapping[f] = target;
+        state.mapOrigin[f] = 'manual';
+        applied++;
+      }
+    });
+    state.reviewBuilt = false;
+    renderMapping();
+    $('#tplSelect').value = id;
+    toast('Loaded template "' + tpl.name + '" · applied to ' + applied + ' field(s)');
+  });
+  $('#btnTplDelete').addEventListener('click', function () {
+    var id = $('#tplSelect').value;
+    if (!id) { toast('Choose a saved template to delete.'); return; }
+    templates = templates.filter(function (t) { return t.id !== id; });
+    persistTemplates();
+    renderMapping();
+    toast('Template deleted');
+  });
+  $('#btnToReview').addEventListener('click', function () { if (mappedCount() > 0) goTo(3); });
+
+  // Review
+  $('#reviewTable').addEventListener('input', function (e) {
+    var input = e.target;
+    if (input.tagName !== 'TEXTAREA') return;
+    var i = Number(input.getAttribute('data-row'));
+    var col = input.getAttribute('data-col');
+    var c = state.pending[i].cells[col];
+    c.value = input.value;
+    c.confidence = 1; // human edited it
+    refreshCellFlag(input);
+    updateReviewSummary();
+  });
+  $('#btnApproveAllPending').addEventListener('click', function () {
+    state.pending.forEach(function (r) { if (r.decision === 'pending') r.decision = 'approved'; });
+    renderReview();
+  });
+  $('#btnClearDecisions').addEventListener('click', function () {
+    state.pending.forEach(function (r) { r.decision = 'pending'; });
+    renderReview();
+  });
+  $('#btnAppend').addEventListener('click', appendApproved);
+
+  // Sheet
+  $('#sheetView').addEventListener('change', function (e) { state.viewSheet = e.target.value; renderSheet(); });
+  $('#btnUndo').addEventListener('click', undoLastAppend);
+  $('#btnResetSheet').addEventListener('click', resetDemoData);
+  $('#btnStartOverTop').addEventListener('click', resetDemoData);
+
+  // init
+  renderOCRFields();
+  renderAll();
+
+  // expose a tiny hook for automated tests (no side effects)
+
+  /* ------------------------------------------------------------------ *
+   * Pilot signup                                                       *
+   * ------------------------------------------------------------------ */
+  var signups = loadJSON(KEY_SIGNUPS, []);
+  if (!Array.isArray(signups)) signups = [];
+  function persistSignups() { saveJSON(KEY_SIGNUPS, signups); }
+
+  var lastFocus = null;
+  function openModal(el) {
+    lastFocus = document.activeElement;
+    el.hidden = false;
+    document.body.classList.add('modal-open');
+  }
+  function closeModal(el) {
+    el.hidden = true;
+    if ($all('.modal-backdrop').every(function (m) { return m.hidden; })) document.body.classList.remove('modal-open');
+    if (lastFocus && typeof lastFocus.focus === 'function') { try { lastFocus.focus(); } catch (e) { /* ignore */ } }
+  }
+
+  function deliveryMode() {
+    if (SIGNUP_ENDPOINT) return 'endpoint';
+    if (SIGNUP_EMAIL) return 'email';
+    return 'local';
+  }
+  function privacyText() {
+    var m = deliveryMode();
+    if (m === 'endpoint') return 'Your details are sent to the pilot signup form and also saved in this browser.';
+    if (m === 'email') return 'Your details are saved in this browser. Afterwards you can send them by email if you like.';
+    return 'Your details are saved in this browser only.';
+  }
+
+  function resetPilotForm() {
+    var f = $('#pilotForm');
+    f.reset();
+    f.hidden = false;
+    $('#pilotThanks').hidden = true;
+    $('#pilotIntro').hidden = false;
+    ['suName', 'suEmail'].forEach(function (id) { $('#' + id).classList.remove('invalid'); $('#' + id + 'Err').hidden = true; });
+    $('#suUseOtherWrap').hidden = true;
+    $('#suPrivacy').textContent = privacyText();
+    $('#suSubmit').disabled = false;
+    $('#suSubmit').textContent = 'Join the pilot';
+  }
+  function openPilot() {
+    resetPilotForm();
+    openModal($('#pilotModal'));
+    setTimeout(function () { $('#suName').focus(); }, 30);
+  }
+
+  function readPilotForm() {
+    var pay = $('input[name="would_pay"]:checked');
+    return {
+      id: uid('signup'),
+      submittedAt: new Date().toISOString(),
+      name: $('#suName').value.trim(),
+      email: $('#suEmail').value.trim(),
+      role: $('#suRole').value,
+      organization: $('#suOrg').value.trim(),
+      useCase: $('#suUse').value,
+      useCaseOther: $('#suUse').value === 'Other' ? $('#suUseOther').value.trim() : '',
+      nextBatch: $('#suNext').value.trim(),
+      wouldPay: pay ? pay.value : '',
+      notes: $('#suNotes').value.trim(),
+      honey: $('#suHoney') ? $('#suHoney').value : '',
+      delivery: 'local'
+    };
+  }
+  function validatePilot(entry) {
+    var ok = true;
+    var nameBad = !entry.name;
+    var emailBad = !validEmail(entry.email);
+    $('#suName').classList.toggle('invalid', nameBad);
+    $('#suNameErr').hidden = !nameBad;
+    $('#suEmail').classList.toggle('invalid', emailBad);
+    $('#suEmailErr').hidden = !emailBad;
+    $('#suEmailErr').textContent = entry.email ? 'Please enter a valid email address.' : 'Please enter your email address.';
+    if (nameBad) { $('#suName').focus(); ok = false; }
+    else if (emailBad) { $('#suEmail').focus(); ok = false; }
+    return ok;
+  }
+
+  function useCaseText(e) {
+    return e.useCase === 'Other' && e.useCaseOther ? 'Other: ' + e.useCaseOther : (e.useCase || '');
+  }
+  var SIGNUP_FIELDS = [
+    ['Submitted', function (e) { return fmtTimeShort(e.submittedAt); }],
+    ['Name', function (e) { return e.name; }],
+    ['Email', function (e) { return e.email; }],
+    ['Role', function (e) { return e.role; }],
+    ['School or business', function (e) { return e.organization; }],
+    ['Would use it for', useCaseText],
+    ['Next batch', function (e) { return e.nextBatch; }],
+    ['Would pay if it saves time', function (e) { return e.wouldPay; }],
+    ['Notes', function (e) { return e.notes; }]
+  ];
+
+  // POST the signup to the configured endpoint.
+  // FormSubmit's AJAX endpoint (formsubmit.co/ajax/...) expects JSON with
+  // Content-Type: application/json and Accept: application/json, and replies with JSON
+  // such as {"success":"true","message":"..."}. Other form backends (Formspree, Apps Script)
+  // are sent form-encoded data, as before.
+  function isFormSubmit() { return /^https:\/\/formsubmit\.co\//i.test(SIGNUP_ENDPOINT); }
+
+  function sendSignupToEndpoint(entry) {
+    var payload = {};
+    SIGNUP_FIELDS.forEach(function (f) { payload[f[0]] = String(f[1](entry) || ''); });
+    var opts;
+    if (isFormSubmit()) {
+      payload._subject = 'Approve & Append pilot signup';
+      payload._template = 'table';
+      payload._captcha = 'false'; // AJAX submissions cannot show a reCAPTCHA challenge
+      payload._honey = entry.honey || '';
+      payload._replyto = entry.email || '';
+      if (/^https?:/i.test(location.protocol)) payload._url = location.href.split('#')[0];
+      opts = {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(payload)
+      };
+    } else {
+      payload._subject = 'Approve & Append pilot signup';
+      var params = new URLSearchParams();
+      Object.keys(payload).forEach(function (k) { params.append(k, payload[k]); });
+      opts = {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8', 'Accept': 'application/json' },
+        body: params.toString()
+      };
+    }
+    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 15000) : null;
+    if (ctrl) opts.signal = ctrl.signal;
+    return fetch(SIGNUP_ENDPOINT, opts).then(function (res) {
+      if (timer) clearTimeout(timer);
+      return res.text().then(function (text) {
+        entry.endpointStatus = res.status;
+        entry.endpointResponse = text;
+        var data = null;
+        try { data = JSON.parse(text); } catch (e) { data = null; }
+        var msg = data && data.message ? String(data.message) : '';
+        var success = data ? data.success : undefined;
+        var ok = success === true || String(success).toLowerCase() === 'true';
+        // Before the form owner activates the form, FormSubmit keeps the submission and
+        // emails an activation link; treat that as received by the service.
+        var activation = /activat/i.test(msg) || /confirm/i.test(msg);
+        if (!res.ok && !(activation && data)) throw new Error('Server responded with ' + res.status + (msg ? ': ' + msg : ''));
+        if (data && !ok && !activation) throw new Error(msg || 'The form service did not accept the submission.');
+        if (!data && !res.ok) throw new Error('Server responded with ' + res.status);
+        return { activationPending: !!(activation && !ok), message: msg };
+      });
+    }, function (err) {
+      if (timer) clearTimeout(timer);
+      throw err;
+    });
+  }
+
+  function signupMailto(entry) {
+    var lines = SIGNUP_FIELDS.map(function (f) { return f[0] + ': ' + String(f[1](entry) || ''); });
+    return 'mailto:' + encodeURIComponent(SIGNUP_EMAIL).replace(/%40/g, '@') +
+      '?subject=' + encodeURIComponent('Approve & Append pilot signup') +
+      '&body=' + encodeURIComponent(lines.join('\n'));
+  }
+
+  var lastSignup = null;
+  function showThanks(entry) {
+    $('#pilotForm').hidden = true;
+    $('#pilotIntro').hidden = true;
+    $('#pilotThanks').hidden = false;
+    var warn = $('#thanksWarn');
+    warn.hidden = true;
+    $('#btnSendEmail').hidden = true;
+    $('#btnRetrySend').hidden = true;
+    $('#thanksTitle').textContent = 'Thanks for joining the pilot, ' + entry.name + '!';
+    if (entry.delivery === 'sent') {
+      $('#thanksTitle').textContent = "You're in! James will be in touch.";
+      $('#thanksText').textContent = 'Your pilot signup was sent. James will set it up with you on your Google Sheet for your next batch.';
+    } else if (entry.delivery === 'failed') {
+      $('#thanksText').textContent = 'Your signup is saved in this browser.';
+      warn.hidden = false;
+      warn.textContent = 'It could not be sent to the signup form just now. You can try again' + (SIGNUP_EMAIL ? ', or send it by email.' : '.');
+      $('#btnRetrySend').hidden = false;
+      if (SIGNUP_EMAIL) { $('#btnSendEmail').hidden = false; $('#btnSendEmail').href = signupMailto(entry); }
+    } else if (deliveryMode() === 'email') {
+      $('#thanksTitle').textContent = 'One last step: tap Send by email so James gets your signup';
+      $('#thanksText').textContent = 'Thanks, ' + entry.name + '! Your details are saved in this browser, but they are not sent yet. Tap "Send by email" below — it opens your email app with a message to James already filled in. Then just press Send.';
+      $('#btnSendEmail').hidden = false;
+      $('#btnSendEmail').href = signupMailto(entry);
+    } else {
+      $('#thanksText').textContent = 'Your signup is saved in this browser.';
+    }
+    renderAdminCount();
+  }
+
+  function submitPilot(ev) {
+    ev.preventDefault();
+    var entry = readPilotForm();
+    if (!validatePilot(entry)) return;
+    // Always save locally first.
+    signups.unshift(entry);
+    persistSignups();
+    lastSignup = entry;
+    renderAdminCount();
+    if (deliveryMode() !== 'endpoint') { showThanks(entry); return; }
+    var btn = $('#suSubmit');
+    btn.disabled = true; btn.textContent = 'Sending…';
+    sendSignupToEndpoint(entry).then(function (r) {
+      entry.delivery = 'sent';
+      entry.activationPending = !!(r && r.activationPending);
+    }, function () {
+      entry.delivery = 'failed';
+    }).then(function () {
+      persistSignups();
+      btn.disabled = false; btn.textContent = 'Join the pilot';
+      showThanks(entry);
+    });
+  }
+
+  function retrySend() {
+    if (!lastSignup || !SIGNUP_ENDPOINT) return;
+    var b = $('#btnRetrySend');
+    b.disabled = true; b.textContent = 'Sending…';
+    sendSignupToEndpoint(lastSignup).then(function (r) { lastSignup.delivery = 'sent'; lastSignup.activationPending = !!(r && r.activationPending); }, function () { lastSignup.delivery = 'failed'; })
+      .then(function () {
+        persistSignups();
+        b.disabled = false; b.textContent = 'Try sending again';
+        showThanks(lastSignup);
+      });
+  }
+
+  /* ---------- Admin view ---------- */
+  function renderAdminCount() {
+    $('#btnAdminSignups').textContent = 'Pilot signups (' + signups.length + ')';
+  }
+  function deliveryLabel(d) {
+    if (d === 'sent') return 'Sent to form';
+    if (d === 'failed') return 'Send failed (saved locally)';
+    return 'Saved locally';
+  }
+  function renderAdmin() {
+    renderAdminCount();
+    $('#adminCount').textContent = signups.length + (signups.length === 1 ? ' signup' : ' signups');
+    $('#adminEmpty').hidden = signups.length > 0;
+    $('#adminTableWrap').hidden = signups.length === 0;
+    $('#btnExportCsv').disabled = signups.length === 0;
+    $('#btnClearSignups').disabled = signups.length === 0;
+    $('#adminConfirm').hidden = true;
+    $('#adminActions').hidden = false;
+    var html = '<thead><tr>' + SIGNUP_FIELDS.map(function (f) { return '<th>' + esc(f[0]) + '</th>'; }).join('') + '<th>Delivery</th></tr></thead><tbody>';
+    signups.forEach(function (e) {
+      html += '<tr>' + SIGNUP_FIELDS.map(function (f, i) { return '<td' + (i === 0 ? ' class="nowrap"' : '') + '>' + esc(f[1](e) || '') + '</td>'; }).join('') +
+        '<td><span class="status-pill ' + esc(e.delivery || 'local') + '">' + esc(deliveryLabel(e.delivery)) + '</span></td></tr>';
+    });
+    html += '</tbody>';
+    $('#adminTable').innerHTML = html;
+  }
+  function openAdmin() { renderAdmin(); openModal($('#adminModal')); }
+
+  function csvCell(v) {
+    var s = String(v == null ? '' : v);
+    // Guard against spreadsheet formula injection when the CSV is opened in Excel/Sheets.
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function signupsCSV() {
+    var head = SIGNUP_FIELDS.map(function (f) { return csvCell(f[0]); }).concat(['Delivery']);
+    var rows = signups.map(function (e) {
+      return SIGNUP_FIELDS.map(function (f) { return csvCell(f[1](e)); }).concat([csvCell(deliveryLabel(e.delivery))]);
+    });
+    return '\uFEFF' + [head].concat(rows).map(function (r) { return r.join(','); }).join('\r\n') + '\r\n';
+  }
+  function exportSignupsCSV() {
+    if (!signups.length) { toast('No signups to export yet.'); return; }
+    try {
+      var blob = new Blob([signupsCSV()], { type: 'text/csv;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      var d = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });
+      a.download = 'approve-and-append-pilot-signups-' + d + '.csv';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(url); }, 500);
+      toast('Exported ' + signups.length + (signups.length === 1 ? ' signup' : ' signups') + ' to CSV');
+    } catch (e) {
+      toast('Could not export the CSV in this browser.');
+    }
+  }
+
+  /* ---------- CTA after a successful append ---------- */
+  function renderPilotCta() {
+    var hasAppend = audit.some(function (a) { return !a.undone; });
+    $('#pilotCta').hidden = !hasAppend;
+  }
+
+  // Pilot events
+  document.addEventListener('click', function (ev) {
+    var t = ev.target.closest('button, a');
+    if (!t) return;
+    if (t.hasAttribute('data-open-pilot')) { openPilot(); return; }
+    if (t.hasAttribute('data-close-modal')) { var m = t.closest('.modal-backdrop'); if (m) closeModal(m); return; }
+  });
+  $all('.modal-backdrop').forEach(function (m) {
+    m.addEventListener('mousedown', function (e) { if (e.target === m) closeModal(m); });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    $all('.modal-backdrop').forEach(function (m) { if (!m.hidden) closeModal(m); });
+  });
+  $('#pilotForm').addEventListener('submit', submitPilot);
+  $('#suUse').addEventListener('change', function (e) { $('#suUseOtherWrap').hidden = e.target.value !== 'Other'; });
+  ['suName', 'suEmail'].forEach(function (id) {
+    $('#' + id).addEventListener('input', function () { $('#' + id).classList.remove('invalid'); $('#' + id + 'Err').hidden = true; });
+  });
+  $('#btnRetrySend').addEventListener('click', retrySend);
+  $('#btnAdminSignups').addEventListener('click', openAdmin);
+  $('#btnExportCsv').addEventListener('click', exportSignupsCSV);
+  $('#btnClearSignups').addEventListener('click', function () { $('#adminConfirm').hidden = false; $('#adminActions').hidden = true; });
+  $('#btnClearNo').addEventListener('click', function () { $('#adminConfirm').hidden = true; $('#adminActions').hidden = false; });
+  $('#btnClearYes').addEventListener('click', function () {
+    signups = [];
+    persistSignups();
+    renderAdmin();
+    toast('Pilot signups cleared from this browser.');
+  });
+  renderAdminCount();
+
+
+  /* ------------------------------------------------------------------ *
+   * Step 5: Class Check-In                                             *
+   * Board = seeded sample class + students from approved rows in any   *
+   * sheet that has a Score column. Nothing is ever sent.               *
+   * ------------------------------------------------------------------ */
+  var CCI_KEY = 'approveAppend.demo.checkin.v1';
+  var CCI_ASSIGNMENTS = [
+    { name: 'Unit 1 check · Cells', date: '2026-10-30' },
+    { name: 'Lab: Microscope', date: '2026-11-06' },
+    { name: 'Unit 2 check · Genetics', date: '2026-11-12' },
+    { name: 'Unit 3 test · Ecology', date: '2026-11-17' }
+  ];
+  var CCI_BATCHES = [
+    { name: 'Quiz 3 · Photosynthesis', date: '2026-12-11', scores: [90, 74, 63, 55, 81, 69, 66, 88, 61, 72, 58, 95] },
+    { name: 'Lab: Plant cells', date: '2026-12-16', scores: [93, 71, 78, 62, 85, 64, 52, 91, 70, 67, 73, 89] },
+    { name: 'Quiz 4 · Ecosystems', date: '2026-12-18', scores: [88, 66, 80, 48, 79, 71, 61, 86, 75, 59, 69, 92] }
+  ];
+  var CCI_DEFAULT_TEMPLATE = 'Hi {first name},\n\nI noticed your latest score in {class} ({assignment}) was {score}%. Let\'s find a time this week to go over it together. You can do this!\n\n— Your teacher';
+
+  function cciSeedStudents() {
+    var base = [
+      ['Maya', 'S', [88, 92, 85, 90]],
+      ['Liam', 'O', [72, 75, 70, 76]],
+      ['Sofia', 'R', [64, 61, 66, 62]],
+      ['Noah', 'K', [55, 58, 52, 50]],
+      ['Ava', 'M', [80, 84, 79, 83]],
+      ['Ethan', 'B', [66, 68, 65, 67]],
+      ['Grace', 'L', [70, 64, 60, 57]],
+      ['Owen', 'P', [95, 90, 93, 96]],
+      ['Chloe', 'D', [60, 63, 58, 64]],
+      ['Lucas', 'T', [77, 73, 75, 71]],
+      ['Zoe', 'W', [50, 55, 57, 54]],
+      ['Ben', 'H', [85, 88, 90, 87]]
+    ];
+    return base.map(function (b, i) {
+      return {
+        id: 's' + (i + 1), first: b[0], last: b[1],
+        history: b[2].map(function (sc, j) { return { assignment: CCI_ASSIGNMENTS[j].name, date: CCI_ASSIGNMENTS[j].date, score: sc }; })
+      };
+    });
+  }
+  function cciDefaults() {
+    return {
+      className: 'Period 3 Biology', passing: 70, band: 10,
+      sample: cciSeedStudents(), batchIndex: 0,
+      messagesOn: false, channel: 'email', mode: 'approval',
+      template: CCI_DEFAULT_TEMPLATE, previewStudent: 's4',
+      outbox: [], episodes: {}, statusBefore: {}, simScores: {}, simBatch: 0
+    };
+  }
+  var cci = loadJSON(CCI_KEY, null);
+  if (!cci || !Array.isArray(cci.sample) || cci.sample.length !== 12) cci = cciDefaults();
+  ['outbox'].forEach(function (k) { if (!Array.isArray(cci[k])) cci[k] = []; });
+  ['episodes', 'statusBefore', 'simScores'].forEach(function (k) { if (!cci[k] || typeof cci[k] !== 'object') cci[k] = {}; });
+  function cciSave() { saveJSON(CCI_KEY, cci); }
+
+  function cciFmtDate(iso) {
+    var p = String(iso || '').split(/[ T]/)[0].split('-');
+    if (p.length < 3) return String(iso || '');
+    var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return months[Number(p[1]) - 1] + ' ' + Number(p[2]);
+  }
+  function cciShortName(full) {
+    var parts = String(full || '').trim().split(/\s+/);
+    if (parts.length < 2) return parts[0] || '';
+    return parts[0] + ' ' + parts[parts.length - 1].charAt(0).toUpperCase() + '.';
+  }
+  function cciInitials(full) {
+    var parts = String(full || '').trim().split(/\s+/);
+    return ((parts[0] || '').charAt(0) + (parts.length > 1 ? parts[parts.length - 1].charAt(0) : '')).toUpperCase();
+  }
+  // "18/20" -> 90, "85%" -> 85, "72" -> 72; otherwise null
+  function cciParseScore(v) {
+    var s = String(v == null ? '' : v).trim();
+    var m = s.match(/^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/);
+    if (m && Number(m[2]) > 0) return Math.round(Number(m[1]) / Number(m[2]) * 1000) / 10;
+    m = s.match(/^(\d+(?:\.\d+)?)\s*%$/);
+    if (m) return Number(m[1]);
+    if (/^\d+(?:\.\d+)?$/.test(s)) return Number(s);
+    return null;
+  }
+  function cciDateKey(d) {
+    var m = String(d || '').match(/(\d{4})-(\d{2})-(\d{2})/);
+    return m ? m[1] + m[2] + m[3] : '';
+  }
+  // Stable sort by date; entries without a date keep their place.
+  function cciSortHistory(hist) {
+    return hist.map(function (h, i) { return [h, i]; }).sort(function (a, b) {
+      var ka = cciDateKey(a[0].date), kb = cciDateKey(b[0].date);
+      if (ka && kb && ka !== kb) return ka < kb ? -1 : 1;
+      return a[1] - b[1];
+    }).map(function (x) { return x[0]; });
+  }
+  function cciFindCol(cols, re) {
+    for (var i = 0; i < cols.length; i++) if (re.test(cols[i])) return cols[i];
+    return null;
+  }
+
+  // Students from the sheets: every sheet with a Score column and a name column.
+  var cciSkipped = [];
+  function cciSheetStudents() {
+    var map = {}, order = [];
+    cciSkipped = [];
+    Object.keys(sheets).forEach(function (sid) {
+      var sh = sheets[sid];
+      var scoreCol = cciFindCol(sh.columns, /score|grade|percent|points/i);
+      var nameCol = cciFindCol(sh.columns, /student.*name|^student$|^name$|full name/i) || cciFindCol(sh.columns, /name/i);
+      if (!scoreCol || !nameCol) return;
+      var quizCol = cciFindCol(sh.columns, /quiz|assignment|assessment|test/i);
+      var dateCol = cciFindCol(sh.columns, /submitted|date|timestamp/i);
+      sh.rows.forEach(function (r) {
+        var nm = String(r.values[nameCol] || '').trim();
+        if (!nm) return;
+        var pct = cciParseScore(r.values[scoreCol]);
+        if (pct == null) { cciSkipped.push(nm + ' (' + (String(r.values[scoreCol] || '').trim() || 'no score') + ')'); return; }
+        var key = 'sheet:' + sid + ':' + nm.toLowerCase();
+        if (!map[key]) {
+          map[key] = { id: key, fullName: nm, first: nm.split(/\s+/)[0], display: cciShortName(nm), initials: cciInitials(nm), history: [], source: 'sheet', sheetTitle: sh.title };
+          order.push(key);
+        }
+        map[key].history.push({
+          assignment: quizCol && r.values[quizCol] ? String(r.values[quizCol]) : sh.tab,
+          date: dateCol ? String(r.values[dateCol] || '') : '',
+          score: pct, raw: String(r.values[scoreCol]).trim(), appended: r.origin === 'append'
+        });
+      });
+    });
+    return order.map(function (k) { return map[k]; });
+  }
+
+  // All board students, with simulated "new batch" scores appended.
+  function cciAllStudents() {
+    var list = cci.sample.map(function (s) {
+      return { id: s.id, first: s.first, display: s.first + ' ' + s.last + '.', initials: s.first.charAt(0) + s.last, source: 'sample', history: s.history.slice(), fromSheet: false };
+    });
+    // Sheet rows join the matching sample student (same first name and last initial); others are added.
+    cciSheetStudents().forEach(function (ss) {
+      var parts = ss.fullName.split(/\s+/);
+      var mkey = (parts[0] + '|' + (parts.length > 1 ? parts[parts.length - 1].charAt(0) : '')).toLowerCase();
+      var match = null;
+      list.forEach(function (st) {
+        if (st.source === 'sample' && (st.first + '|' + st.initials.charAt(1)).toLowerCase() === mkey) match = st;
+      });
+      if (match) {
+        match.history = match.history.concat(ss.history);
+        match.fromSheet = true;
+        match.sheetTitle = ss.sheetTitle;
+        match.fullName = ss.fullName;
+      } else {
+        ss.fromSheet = true;
+        list.push(ss);
+      }
+    });
+    list.forEach(function (st) {
+      var sims = cci.simScores[st.id] || [];
+      if (sims.length) st.history = st.history.concat(sims);
+      st.history = cciSortHistory(st.history);
+    });
+    return list;
+  }
+  function cciLatest(st) { return st.history[st.history.length - 1]; }
+  function cciYellowFloor() { return Math.max(0, cci.passing - cci.band); }
+  function cciStatus(score) {
+    if (score >= cci.passing) return 'green';
+    if (cci.band > 0 && score >= cciYellowFloor()) return 'yellow';
+    return 'red';
+  }
+  var CCI_LABEL = { green: 'Passing', yellow: 'Needs some work', red: 'Failing' };
+  var CCI_RANK = { red: 0, yellow: 1, green: 2 };
+  function cciStatuses(list) {
+    var m = {};
+    list.forEach(function (st) { m[st.id] = cciStatus(cciLatest(st).score); });
+    return m;
+  }
+
+  /* ---------- messages ---------- */
+  function cciChannelLabel(c) { return c === 'email' ? 'Email' : c === 'text' ? 'Text' : 'Email + Text'; }
+  function cciRenderTemplate(st) {
+    var l = cciLatest(st);
+    return String(cci.template)
+      .replace(/\{first name\}/gi, st.first)
+      .replace(/\{class\}/gi, cci.className)
+      .replace(/\{score\}/gi, String(l.score))
+      .replace(/\{assignment\}/gi, l.assignment);
+  }
+  function cciQueue(st) {
+    if (!cci.messagesOn || cci.episodes[st.id]) return false;
+    var l = cciLatest(st);
+    var auto = cci.mode === 'auto';
+    cci.outbox.unshift({
+      id: uid('cci'), studentId: st.id, studentName: st.display, channel: cci.channel,
+      assignment: l.assignment, score: l.score, body: cciRenderTemplate(st), edited: false,
+      status: auto ? 'sent' : 'queued', auto: auto, createdAt: new Date().toISOString()
+    });
+    cci.episodes[st.id] = true;
+    return true;
+  }
+  // Compare with statuses before the change; queue at most one message per drop into red.
+  function cciSyncEpisodes(recordMoves) {
+    var list = cciAllStudents();
+    var created = 0;
+    cciMoves = {};
+    list.forEach(function (st) {
+      var now = cciStatus(cciLatest(st).score);
+      var before = cci.statusBefore[st.id];
+      if (recordMoves && before && before !== now) {
+        cciMoves[st.id] = CCI_RANK[now] > CCI_RANK[before] ? 'up' : 'down';
+      }
+      if (now !== 'red') { cci.episodes[st.id] = false; }
+      else if (before !== 'red') {
+        cci.episodes[st.id] = false; // new drop (or new student already in red)
+        if (cciQueue(st)) created++;
+      }
+      cci.statusBefore[st.id] = now;
+    });
+    cciSave();
+    return created;
+  }
+  var cciMoves = {};
+
+  /* ---------- rendering ---------- */
+  function cciCapture() {
+    var pos = {};
+    $all('#panel5 .student').forEach(function (el) { pos[el.getAttribute('data-id')] = el.getBoundingClientRect(); });
+    return pos;
+  }
+  function cciAnimate(prev) {
+    if (!prev || reduceMotionAA() || state.step !== 5) return;
+    $all('#panel5 .student').forEach(function (el) {
+      var before = prev[el.getAttribute('data-id')];
+      if (!before) return;
+      var after = el.getBoundingClientRect();
+      var dx = before.left - after.left, dy = before.top - after.top;
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+      el.style.transition = 'none';
+      el.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+      el.getBoundingClientRect();
+      requestAnimationFrame(function () {
+        el.style.transition = 'transform .55s cubic-bezier(.2,.8,.2,1)';
+        el.style.transform = '';
+      });
+    });
+  }
+  function reduceMotionAA() { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+
+  function cciScoreText(l) {
+    var t = (Math.round(l.score * 10) / 10) + '%';
+    return t;
+  }
+  function cciRenderBoard() {
+    var list = cciAllStudents();
+    var groups = { green: [], yellow: [], red: [] };
+    list.forEach(function (st) { groups[cciStatus(cciLatest(st).score)].push(st); });
+    ['green', 'yellow', 'red'].forEach(function (g) {
+      var G = g.charAt(0).toUpperCase() + g.slice(1);
+      groups[g].sort(function (a, b) { return cciLatest(b).score - cciLatest(a).score || a.display.localeCompare(b.display); });
+      $('#cciCount' + G).textContent = String(groups[g].length);
+      var body = $('#cciBody' + G);
+      if (!groups[g].length) { body.innerHTML = '<div class="col-empty">No students here</div>'; return; }
+      body.innerHTML = groups[g].map(function (st) {
+        var l = cciLatest(st);
+        var badge = (cci.messagesOn && g === 'red') ? '<span class="mail-badge" title="Check-in message for this drop into Failing">✉️</span>' : '';
+        var mv = cciMoves[st.id] ? '<span class="move-tag ' + cciMoves[st.id] + '">' + (cciMoves[st.id] === 'up' ? '▲ moved up' : '▼ moved down') + '</span>' : '';
+        var tag = st.fromSheet
+          ? (l.appended ? '<span class="src-tag">From approved sheet</span>' : (st.source === 'sample' ? '' : '<span class="src-tag">From sheet</span>'))
+          : '';
+        if (l.simulated) tag += '<span class="src-tag sim">Simulated batch</span>';
+        var sub = l.assignment + (l.date ? ' · ' + cciFmtDate(l.date) : '') + (l.raw && l.raw.replace(/\s/g, '') !== String(l.score) ? ' · ' + l.raw : '');
+        return '<button type="button" class="student' + (st.fromSheet ? ' from-sheet' : '') + (cciMoves[st.id] ? ' moved' : '') + '" data-id="' + esc(st.id) + '">' +
+          '<span class="avatar">' + esc(st.initials) + '</span>' +
+          '<span class="s-main"><span class="s-name">' + esc(st.display) + badge + mv + tag + '</span>' +
+          '<span class="s-sub">' + esc(sub) + '</span></span>' +
+          '<span class="s-score">' + cciScoreText(l) + '</span></button>';
+      }).join('');
+    });
+    var yf = cciYellowFloor();
+    $('#cciRangeGreen').textContent = cci.passing + '% and above';
+    $('#cciRangeYellow').textContent = cci.band > 0 ? yf + '% – below ' + cci.passing + '%' : 'Band is 0: none';
+    $('#cciRangeRed').textContent = 'Below ' + (cci.band > 0 ? yf : cci.passing) + '%';
+    $('#cciLegend').innerHTML =
+      '<span class="band green"><i></i>Passing ≥ ' + cci.passing + '%</span>' +
+      '<span class="band yellow"><i></i>Needs some work ' + (cci.band > 0 ? yf + '%–' + (cci.passing - 0.1) + '%' : '(off)') + '</span>' +
+      '<span class="band red"><i></i>Failing &lt; ' + (cci.band > 0 ? yf : cci.passing) + '%</span>';
+    var sheetCount = list.filter(function (s) { return s.fromSheet; }).length;
+    var appendedCount = list.filter(function (s) { return s.fromSheet && cciLatest(s).appended; }).length;
+    var extra = list.length - cci.sample.length;
+    var nb = CCI_BATCHES[cci.batchIndex % CCI_BATCHES.length];
+    $('#cciSourceNote').innerHTML = 'Board: <b>' + cci.sample.length + '</b> sample students' + (extra ? ' + <b>' + extra + '</b> new from the sheet' : '') + '. <b>' + sheetCount + '</b> student(s) have rows from "' + esc(sheets.quiz ? sheets.quiz.title : 'the sheet') + '" (blue edge), and <b>' + appendedCount + '</b> show a score approved in Approve &amp; Append. ' +
+      (cciSkipped.length ? '<br>Not on the board because the score isn\'t a number: ' + esc(cciSkipped.join(', ')) + '.' : '') +
+      '<br>Next simulated batch: ' + esc(nb.name) + ' (' + cciFmtDate(nb.date) + ').';
+  }
+
+  function cciRenderPanel() {
+    $('#cciMsgToggle').checked = !!cci.messagesOn;
+    $('#cciMsgToggleLabel').textContent = cci.messagesOn ? 'On' : 'Off';
+    $all('input[name="cciChannel"]').forEach(function (r) { r.checked = r.value === cci.channel; });
+    $all('input[name="cciMode"]').forEach(function (r) { r.checked = r.value === cci.mode; });
+    $('#cciTextNote').hidden = !(cci.channel === 'text' || cci.channel === 'both');
+    if ($('#cciClassName').value !== cci.className) $('#cciClassName').value = cci.className;
+    if ($('#cciTemplate').value !== cci.template) $('#cciTemplate').value = cci.template;
+    var list = cciAllStudents();
+    if (!cci.previewChosen || !list.some(function (s) { return s.id === cci.previewStudent; })) {
+      var red = list.filter(function (s) { return cciStatus(cciLatest(s).score) === 'red'; })[0];
+      cci.previewStudent = (red || list[0]).id;
+    }
+    $('#cciPreviewStudent').innerHTML = list.slice().sort(function (a, b) { return a.display.localeCompare(b.display); }).map(function (st) {
+      return '<option value="' + esc(st.id) + '"' + (st.id === cci.previewStudent ? ' selected' : '') + '>' + esc(st.display) + ' · ' + cciScoreText(cciLatest(st)) + '</option>';
+    }).join('');
+    cciRenderPreview(list);
+    $('#cciOutboxSection').hidden = !cci.messagesOn;
+    cciRenderOutbox();
+  }
+  function cciRenderPreview(list) {
+    list = list || cciAllStudents();
+    var st = list.filter(function (s) { return s.id === cci.previewStudent; })[0] || list[0];
+    var l = cciLatest(st);
+    $('#cciPreviewMeta').textContent = 'Via ' + cciChannelLabel(cci.channel) + ' · latest: ' + l.assignment + ' · ' + cciScoreText(l);
+    $('#cciPreviewBody').textContent = cciRenderTemplate(st);
+  }
+  function cciRenderOutbox() {
+    $('#cciOutboxEmpty').hidden = cci.outbox.length > 0;
+    $('#cciOutbox').innerHTML = cci.outbox.map(function (m) {
+      var label = m.status === 'queued' ? 'Waiting for your approval' : m.status === 'sent' ? 'Sent (demo, nothing actually sent)' + (m.auto ? ' · automatic' : '') : 'Skipped';
+      var body = m.editing ? '<textarea data-cci-edit="' + m.id + '" aria-label="Edit message">' + esc(m.body) + '</textarea>' : '<div class="body">' + esc(m.body) + '</div>';
+      var actions = '';
+      if (m.status === 'queued' && m.editing) {
+        actions = '<button class="btn sm primary" type="button" data-cci-msg="save" data-id="' + m.id + '">Save &amp; approve</button><button class="btn sm" type="button" data-cci-msg="cancel" data-id="' + m.id + '">Cancel</button>';
+      } else if (m.status === 'queued') {
+        actions = '<button class="btn sm success" type="button" data-cci-msg="approve" data-id="' + m.id + '">Approve</button><button class="btn sm" type="button" data-cci-msg="edit" data-id="' + m.id + '">Edit</button><button class="btn sm ghost" type="button" data-cci-msg="skip" data-id="' + m.id + '">Skip</button>';
+      }
+      return '<div class="cci-msg ' + m.status + '" data-msg-id="' + m.id + '"><div class="cci-msg-head"><b>✉️ ' + esc(m.studentName) + '</b><span class="status ' + m.status + '">' + esc(label) + '</span></div>' +
+        '<div class="chan">Via ' + esc(cciChannelLabel(m.channel)) + ' · ' + esc(m.assignment) + ' · ' + m.score + '%' + (m.edited ? ' · edited' : '') + '</div>' +
+        body + (actions ? '<div class="cci-msg-actions">' + actions + '</div>' : '') + '</div>';
+    }).join('');
+  }
+  function cciRender(prev) {
+    cciRenderBoard();
+    cciRenderPanel();
+    if ($('#cciPassLine').value !== String(cci.passing) && document.activeElement !== $('#cciPassLine')) $('#cciPassLine').value = cci.passing;
+    if ($('#cciBandWidth').value !== String(cci.band) && document.activeElement !== $('#cciBandWidth')) $('#cciBandWidth').value = cci.band;
+    cciAnimate(prev);
+  }
+
+  /* ---------- actions ---------- */
+  function cciSetThresholds(passing, band) {
+    var prev = cciCapture();
+    cciMoves = {};
+    if (passing != null && isFinite(passing)) cci.passing = Math.min(100, Math.max(1, Math.round(passing)));
+    if (band != null && isFinite(band)) cci.band = Math.min(50, Math.max(0, Math.round(band)));
+    cciSyncEpisodes(true);
+    cciRender(prev);
+  }
+  function cciAddBatch() {
+    var prev = cciCapture();
+    var batch = CCI_BATCHES[cci.batchIndex % CCI_BATCHES.length];
+    cci.simBatch++;
+    var list = cciAllStudents();
+    list.forEach(function (st, i) {
+      var score;
+      if (st.source === 'sample') score = batch.scores[i % batch.scores.length];
+      else {
+        // sheet students: vary their latest score a little, deterministically
+        var last = cciLatest(st).score;
+        var delta = ((i * 7 + cci.simBatch * 5) % 21) - 8;
+        score = Math.max(0, Math.min(100, Math.round(last + delta)));
+      }
+      if (!cci.simScores[st.id]) cci.simScores[st.id] = [];
+      cci.simScores[st.id].push({ assignment: batch.name, date: batch.date, score: score, simulated: true });
+    });
+    cci.batchIndex++;
+    var created = cciSyncEpisodes(true);
+    var moved = Object.keys(cciMoves).length;
+    cciRender(prev);
+    toast('Added ' + batch.name + ' (simulated) · ' + moved + ' student(s) changed column' + (created ? ' · ' + created + ' check-in message(s) ' + (cci.mode === 'auto' ? 'sent (demo)' : 'queued') : ''));
+  }
+  function cciReset() {
+    cci = cciDefaults();
+    cciMoves = {};
+    cciSyncEpisodes(false);
+    $('#cciPassLine').value = cci.passing;
+    $('#cciBandWidth').value = cci.band;
+    cciRender();
+    toast('Class Check-In reset. The sheet is unchanged.');
+  }
+
+  /* ---------- detail ---------- */
+  function cciOpenDetail(id) {
+    var st = cciAllStudents().filter(function (s) { return s.id === id; })[0];
+    if (!st) return;
+    var l = cciLatest(st);
+    var s = cciStatus(l.score);
+    $('#detailName').textContent = st.fullName || st.display;
+    $('#cciDetailStatus').innerHTML = '<span class="pill ' + s + '">' + CCI_LABEL[s] + ' · ' + cciScoreText(l) + '</span>' +
+      (st.source === 'sample' ? '<span class="src-tag sample">Sample student</span>' : '') +
+      (st.fromSheet ? '<span class="src-tag">Rows from ' + esc(st.sheetTitle || 'sheet') + '</span>' : '') +
+      ((cci.messagesOn && s === 'red') ? '<span class="pill red">✉️ Check-in</span>' : '');
+    var bars = st.history.map(function (h) {
+      return '<div class="bar ' + cciStatus(h.score) + '" style="height:' + Math.max(4, Math.min(100, h.score)) + '%" title="' + esc(h.assignment) + ': ' + h.score + '%"><span>' + h.score + '</span></div>';
+    }).join('');
+    var rows = st.history.slice().reverse().map(function (h, i) {
+      return '<tr' + (i === 0 ? ' style="font-weight:600"' : '') + '><td>' + esc(h.assignment) + (i === 0 ? ' <span class="hint">(latest)</span>' : '') + (h.simulated ? ' <span class="src-tag sim">simulated</span>' : (h.appended ? ' <span class="src-tag">approved</span>' : '')) + '</td><td>' + esc(h.date ? cciFmtDate(h.date) : '') + '</td>' +
+        '<td class="num"><span class="pill ' + cciStatus(h.score) + '">' + h.score + '%' + (h.raw && h.raw.replace(/\s/g, '') !== String(h.score) ? ' <span class="hint">(' + esc(h.raw) + ')</span>' : '') + '</span></td></tr>';
+    }).join('');
+    var msgs = cci.outbox.filter(function (m) { return m.studentId === st.id; });
+    $('#cciDetailBody').innerHTML =
+      '<div class="latest"><div class="section-title">Latest submission</div><b>' + esc(l.assignment) + '</b>' + (l.date ? ' · ' + esc(cciFmtDate(l.date)) : '') + ' · <b>' + cciScoreText(l) + '</b>' + (l.raw && l.raw.replace(/\s/g, '') !== String(l.score) ? ' <span class="hint">(recorded as ' + esc(l.raw) + ')</span>' : '') + '</div>' +
+      '<div class="section-title">Score history</div>' +
+      '<div class="bars">' + bars + '<div class="line-marker" style="bottom:' + cci.passing + '%"></div></div>' +
+      '<p class="hint" style="margin:4px 0 10px">Dashed line = passing line (' + cci.passing + '%).</p>' +
+      '<table class="hist"><thead><tr><th>Assignment</th><th>Date</th><th style="text-align:right">Score</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      (msgs.length ? '<div class="section-title" style="margin-top:14px">Check-in messages</div>' + msgs.map(function (m) {
+        return '<div class="hint">✉️ ' + esc(cciChannelLabel(m.channel)) + ' · ' + esc(m.assignment) + ' · ' + esc(m.status === 'queued' ? 'Waiting for your approval' : m.status === 'sent' ? 'Sent (demo, nothing actually sent)' : 'Skipped') + '</div>';
+      }).join('') : '');
+    $('#cciDetailModal').hidden = false;
+    document.body.classList.add('modal-open');
+  }
+  function cciCloseDetail() {
+    if ($('#cciDetailModal').hidden) return;
+    $('#cciDetailModal').hidden = true;
+    if ($all('.modal-backdrop').every(function (m) { return m.hidden; })) document.body.classList.remove('modal-open');
+  }
+
+  /* ---------- events ---------- */
+  $('#cciPassLine').addEventListener('input', function (e) { if (e.target.value !== '') cciSetThresholds(Number(e.target.value), null); });
+  $('#cciBandWidth').addEventListener('input', function (e) { if (e.target.value !== '') cciSetThresholds(null, Number(e.target.value)); });
+  $('#cciPassLine').addEventListener('change', function (e) { e.target.value = cci.passing; });
+  $('#cciBandWidth').addEventListener('change', function (e) { e.target.value = cci.band; });
+  $('#cciBtnBatch').addEventListener('click', cciAddBatch);
+  $('#cciBtnReset').addEventListener('click', cciReset);
+  $('#cciMsgToggle').addEventListener('change', function (e) {
+    cci.messagesOn = e.target.checked;
+    cciMoves = {};
+    var created = 0;
+    if (cci.messagesOn) {
+      cciAllStudents().forEach(function (st) {
+        if (cciStatus(cciLatest(st).score) === 'red' && cciQueue(st)) created++;
+      });
+    }
+    cciSave();
+    cciRender();
+    if (cci.messagesOn) toast('Check-in messages on · ' + created + ' message(s) ' + (cci.mode === 'auto' ? 'sent (demo)' : 'queued for approval'));
+  });
+  $all('input[name="cciChannel"]').forEach(function (r) { r.addEventListener('change', function () { if (r.checked) { cci.channel = r.value; cciRenderPanel(); cciSave(); } }); });
+  $all('input[name="cciMode"]').forEach(function (r) { r.addEventListener('change', function () { if (r.checked) { cci.mode = r.value; cciSave(); } }); });
+  $('#cciClassName').addEventListener('input', function (e) { cci.className = e.target.value; cciRenderPreview(); cciSave(); });
+  $('#cciTemplate').addEventListener('input', function (e) { cci.template = e.target.value; cciRenderPreview(); cciSave(); });
+  $('#cciPreviewStudent').addEventListener('change', function (e) { cci.previewStudent = e.target.value; cci.previewChosen = true; cciRenderPreview(); cciSave(); });
+
+  document.addEventListener('click', function (ev) {
+    var sb = ev.target.closest('#panel5 .student');
+    if (sb) { cciOpenDetail(sb.getAttribute('data-id')); return; }
+    if (ev.target.closest('[data-cci-close]') || ev.target.id === 'cciDetailModal') { cciCloseDetail(); return; }
+    var ph = ev.target.closest('#panel5 [data-ph]');
+    if (ph) {
+      var ta = $('#cciTemplate');
+      var a = ta.selectionStart == null ? ta.value.length : ta.selectionStart;
+      var b = ta.selectionEnd == null ? ta.value.length : ta.selectionEnd;
+      ta.value = ta.value.slice(0, a) + ph.getAttribute('data-ph') + ta.value.slice(b);
+      cci.template = ta.value;
+      cciRenderPreview(); cciSave();
+      ta.focus();
+      return;
+    }
+    var mb = ev.target.closest('[data-cci-msg]');
+    if (mb) {
+      var id = mb.getAttribute('data-id');
+      var m = cci.outbox.filter(function (x) { return x.id === id; })[0];
+      if (!m) return;
+      var act = mb.getAttribute('data-cci-msg');
+      if (act === 'approve') { m.status = 'sent'; toast('Marked as sent (demo, nothing actually sent)'); }
+      else if (act === 'skip') { m.status = 'skipped'; }
+      else if (act === 'edit') { m.editing = true; }
+      else if (act === 'cancel') { m.editing = false; }
+      else if (act === 'save') {
+        var ta2 = $('textarea[data-cci-edit="' + id + '"]');
+        if (ta2) { m.body = ta2.value; m.edited = true; }
+        m.editing = false; m.status = 'sent';
+        toast('Marked as sent (demo, nothing actually sent)');
+      }
+      cciRenderOutbox(); cciSave();
+    }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') cciCloseDetail(); });
+
+  // Called whenever sheets change (append, undo, reset, navigation).
+  function cciOnDataChange() {
+    if (!cci) return; // initial render happens before the check-in state is loaded
+    cciMoves = {};
+    cciSyncEpisodes(false);
+    cciRender();
+  }
+  cciSyncEpisodes(false);
+  cciRender();
+
+  window.__approveAppend = { getState: function () { return state; }, getSheets: function () { return sheets; }, getAudit: function () { return audit; }, sampleJSON: SAMPLE_JSON, getSignups: function () { return signups; }, config: { email: SIGNUP_EMAIL, endpoint: SIGNUP_ENDPOINT }, getCheckIn: function () { return cci; }, getBoard: function () { return cciAllStudents(); } };
+})();
+</script>
+</body>
+</html>
