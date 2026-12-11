@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy — Teacher app</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Cpath d='M8 17l5 5 11-11' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">✓</div>
+      <div>
+        <h1>Privacy</h1>
+        <p>Teacher app · pilot</p>
+      </div>
+    </div>
+    <a class="btn" href="./">Back to the app</a>
+  </header>
+  <section class="card">
+    <h2>Only you can see your data</h2>
+    <p>Classes, student names, scores, and check-in messages belong to the teacher who entered them. The database rules allow a signed-in teacher to open only their own rows. Another teacher using the app cannot see them.</p>
+    <p>Nothing is sold. Nothing is shared with advertisers or other companies. This is a pilot.</p>
+    <p>Check-in messages are not sent to students or families in this pilot. They stay in your outbox until you mark them handled. Marking a message sent only records that choice in the app.</p>
+    <h2>Where it is stored</h2>
+    <p>If you use the local trial, everything stays in this browser on this device. Clearing the browser's site data removes it. It is not uploaded.</p>
+    <p>If you sign in, your data is stored in the Supabase project connected to this site. That project is controlled by the person who set the app up.</p>
+    <h2>Delete it</h2>
+    <p>Open <a href="./#/settings">Settings</a> and choose <strong>Delete my data</strong>. That removes your classes, students, sheets, scores, audit log, and queued messages. If you are signed in, your sign-in email remains until it is removed in Supabase.</p>
+  </section>
+</div>
+</body>
+</html>

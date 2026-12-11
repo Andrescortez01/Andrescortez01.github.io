@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setup — Teacher app</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Cpath d='M8 17l5 5 11-11' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">✓</div>
+      <div>
+        <h1>Setup</h1>
+        <p>Connect sign-in when you are ready</p>
+      </div>
+    </div>
+    <a class="btn" href="./">Back to the app</a>
+  </header>
+  <section class="card">
+    <h2>You can use the app before this</h2>
+    <p>On the app home screen, choose <strong>Try it in this browser</strong>. Your classes stay on that device only. The steps below are for saving to an account.</p>
+    <ol>
+      <li>Create a free project at <a href="https://supabase.com">supabase.com</a>.</li>
+      <li>Open the <strong>SQL Editor</strong>, paste the whole file <code>supabase/schema.sql</code> from this repository, and press <strong>Run</strong>.</li>
+      <li>Under <strong>Authentication → Providers</strong>, leave <strong>Email</strong> turned on.</li>
+      <li>Under <strong>Authentication → URL Configuration</strong>, set the Site URL and add a redirect URL, both exactly <code>https://andrescortez01.github.io/app/</code>.</li>
+      <li>Under <strong>Project Settings → API</strong>, copy the Project URL and the <strong>anon public</strong> key.</li>
+      <li>On GitHub, edit <code>app/config.js</code>, paste those two values between the quotes, and commit. Do not paste the <code>service_role</code> key. That key must never go in the website.</li>
+      <li>Optional: turn on Google under Authentication → Providers after you create a Google OAuth client. Put Supabase's callback URL (<code>https://YOUR_PROJECT.supabase.co/auth/v1/callback</code>) in Google as an authorized redirect, then paste the client id and secret into Supabase.</li>
+    </ol>
+    <p>The same steps are in <code>SETUP.md</code> in the repository. After the URL and anon key are saved, the app shows Sign in instead of Setup needed.</p>
+    <p>A free Supabase project can pause after a quiet week. Open the project on the Supabase site and restore it if sign-in stops working.</p>
+  </section>
+</div>
+</body>
+</html>
